@@ -336,10 +336,18 @@
           <i data-lucide="wallet" class="w-4 h-4"></i>
           <span data-i18n="nav_accounts">الحسابات والأرباح</span>
         </button>
+        <button onclick="switchTab('invoices')" data-tab="invoices" class="nav-btn nav-btn-inactive px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span data-i18n="nav_invoices">الفواتير</span>
+        </button>
         <button onclick="switchTab('users')" data-tab="users" id="nav-users-desktop" class="nav-btn nav-btn-inactive hidden px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
           <i data-lucide="users" class="w-4 h-4"></i>
           <span data-i18n="nav_users">الطلبات والمستخدمين</span>
           <span id="nav-pending-badge-desktop" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums" style="background-color: var(--danger); color: #fff;">0</span>
+        </button>
+        <button onclick="switchTab('audit')" data-tab="audit" id="nav-audit-desktop" class="nav-btn nav-btn-inactive hidden px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span data-i18n="nav_audit">سجل الحركات</span>
         </button>
       </nav>
 
@@ -384,10 +392,18 @@
         <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
         <span data-i18n="nav_accounts_short">الحسابات</span>
       </button>
+      <button onclick="switchTab('invoices')" data-tab="invoices" class="nav-btn nav-btn-inactive flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_invoices">الفواتير</span>
+      </button>
       <button onclick="switchTab('users')" data-tab="users" id="nav-users-mobile" class="nav-btn nav-btn-inactive hidden flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
         <i data-lucide="users" class="w-3.5 h-3.5"></i>
         <span data-i18n="nav_users_short">الطلبات</span>
         <span id="nav-pending-badge-mobile" class="hidden text-[9px] font-bold px-1 rounded-full tabular-nums" style="background-color: var(--danger); color: #fff;">0</span>
+      </button>
+      <button onclick="switchTab('audit')" data-tab="audit" id="nav-audit-mobile" class="nav-btn nav-btn-inactive hidden flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="history" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_audit_short">السجل</span>
       </button>
     </div>
   </header>
@@ -597,6 +613,48 @@
 
     <!-- ===================== ACCOUNTS TAB ===================== -->
     <section id="tab-accounts" class="hidden space-y-5">
+      <!-- Monthly Net Report (Visible to Owner & Partner) -->
+      <div id="monthly-report-card" class="surface-card rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span data-i18n="monthly_report_title">التقرير الشهري الصافي</span>
+            </h3>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);" data-i18n="monthly_report_sub">ملخص المبيعات والتكاليف والمصاريف وصافي الربح لكل شهر</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="month" id="report-month-input" onchange="renderMonthlyReport()" class="app-input rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums" />
+            <button onclick="exportMonthlyReportPDF()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf" style="color: var(--accent);"></i>
+              <span>PDF</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_sold_count">القطع المباعة</div>
+            <div id="mr-sold-count" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_revenue">إجمالي المبيعات</div>
+            <div id="mr-revenue" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--positive);">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_cost">تكلفة المباع</div>
+            <div id="mr-cost" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_fees_exp">عمولات ومصاريف</div>
+            <div id="mr-fees-exp" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--danger);">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3 col-span-2 lg:col-span-1" style="border-color: var(--accent);">
+            <div class="text-[11px] font-semibold" style="color: var(--accent);" data-i18n="mr_net_profit">صافي ربح الشهر</div>
+            <div id="mr-net-profit" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--accent);">0</div>
+          </div>
+        </div>
+      </div>
+
       <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div class="surface-card rounded-xl p-4">
           <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="acc_capital">إجمالي رأس المال (بضاعة)</span>
@@ -656,6 +714,46 @@
       </div>
     </section>
 
+    <!-- ===================== INVOICES TAB (Visible to ALL roles) ===================== -->
+    <section id="tab-invoices" class="hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span data-i18n="invoices_title">فواتير تسليم المبالغ والمنتجات</span>
+          </h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-muted);" data-i18n="invoices_subtitle">ظاهرة للمالك والشريك والمشغل — مع إمكانية تصدير أي فاتورة بصيغة PDF</p>
+        </div>
+        <button onclick="openInvoiceModal()" class="btn-primary font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-plus"></i>
+          <span data-i18n="add_invoice_btn">إضافة فاتورة جديدة</span>
+        </button>
+      </div>
+
+      <div class="surface-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="flat-table w-full text-sm">
+            <thead>
+              <tr class="text-xs">
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_no">رقم الفاتورة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_brand">اسم - الماركة (المنتج)</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_shipment">رمز الدفعة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_qty">العدد</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_amount">المبلغ المستلم</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_codes">أكواد المنتجات</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_date">التاريخ</th>
+                <th class="px-4 py-3 font-semibold text-center" data-i18n="col_actions">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-table-body"></tbody>
+          </table>
+        </div>
+        <div id="invoices-empty" class="hidden py-12 text-center text-sm" style="color: var(--text-muted);" data-i18n="invoices_empty">
+          لا توجد فواتير مسجلة حالياً.
+        </div>
+      </div>
+    </section>
+
     <!-- ===================== USERS & REQUESTS TAB (Owner Only) ===================== -->
     <section id="tab-users" class="hidden space-y-5">
       <!-- Pending Requests Card -->
@@ -692,6 +790,39 @@
             </thead>
             <tbody id="tab-approved-users-body"></tbody>
           </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AUDIT LOG TAB (Owner Only) ===================== -->
+    <section id="tab-audit" class="hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span data-i18n="audit_title">سجل الحركات (للمالك فقط)</span>
+          </h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-muted);" data-i18n="audit_subtitle">يتتبع كل إضافة وتعديل وبيع وحذف ومَن قام به والوقت بدقة</p>
+        </div>
+        <button onclick="clearAuditLog()" class="px-3 py-1.5 rounded-lg text-xs font-semibold badge-danger shrink-0" data-i18n="audit_clear_btn">مسح السجل</button>
+      </div>
+
+      <div class="surface-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="flat-table w-full text-sm">
+            <thead>
+              <tr class="text-xs">
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_time">الوقت والتاريخ</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_user">المستخدم</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_action">الحركة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_details">التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+        <div id="audit-empty" class="hidden py-12 text-center text-sm" style="color: var(--text-muted);" data-i18n="audit_empty">
+          لا توجد حركات مسجلة بعد.
         </div>
       </div>
     </section>
@@ -858,6 +989,64 @@
     </div>
   </div>
 
+  <!-- ===================== ADD INVOICE MODAL ===================== -->
+  <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 class="text-base font-bold" data-i18n="modal_invoice_title">إضافة فاتورة تسليم جديدة</h2>
+        <button onclick="closeInvoiceModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="invoice-form" onsubmit="saveInvoice(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_amount_label">المبلغ المستلم (ج.م) *</label>
+            <input type="number" id="inv-amount" required min="0.01" step="0.01" placeholder="1500" class="app-input w-full rounded-lg px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_qty_label">عدد المنتجات *</label>
+            <input type="number" id="inv-qty" required min="1" step="1" placeholder="3" class="app-input w-full rounded-lg px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_brand_label">اسم - الماركة (المنتج) *</label>
+            <input type="text" id="inv-brand" required placeholder="مثال: بوستيف / كاسيو" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_shipment_label">رمز الدفعة</label>
+            <input type="text" id="inv-shipment" placeholder="BAT-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_codes_label">أكواد المنتجات *</label>
+          <textarea id="inv-codes" required rows="2" placeholder="PS-1001, PS-1002, PS-1003" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm tabular-nums"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_from_label">مُسلّم المبلغ (من)</label>
+            <input type="text" id="inv-from" placeholder="محمود / المخزن" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_to_label">مُسلّم له (الشريك) *</label>
+            <select id="inv-to" required class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_date_label">التاريخ *</label>
+            <input type="date" id="inv-date" required class="app-input w-full rounded-lg px-3 py-2 text-sm tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_notes">ملاحظات</label>
+          <textarea id="inv-notes" rows="2" data-i18n-placeholder="notes_ph" placeholder="أي تفاصيل إضافية..." class="app-input w-full rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3" style="border-top: 1px solid var(--border);">
+          <button type="button" onclick="closeInvoiceModal()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn-primary font-semibold text-sm px-5 py-2 rounded-lg" data-i18n="btn_save_invoice">حفظ الفاتورة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- ===================== SETTINGS MODAL ===================== -->
   <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
     <div class="surface-card rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
@@ -974,8 +1163,47 @@
         nav_inventory: 'المخزن',
         nav_accounts: 'الحسابات والأرباح',
         nav_accounts_short: 'الحسابات',
+        nav_invoices: 'الفواتير',
         nav_users: 'الطلبات والمستخدمين',
         nav_users_short: 'الطلبات',
+        nav_audit: 'سجل الحركات',
+        nav_audit_short: 'السجل',
+        monthly_report_title: 'التقرير الشهري الصافي',
+        monthly_report_sub: 'ملخص المبيعات والتكاليف والمصاريف وصافي الربح لكل شهر',
+        mr_sold_count: 'القطع المباعة',
+        mr_revenue: 'إجمالي المبيعات',
+        mr_cost: 'تكلفة المباع',
+        mr_fees_exp: 'عمولات ومصاريف',
+        mr_net_profit: 'صافي ربح الشهر',
+        audit_title: 'سجل الحركات (للمالك فقط)',
+        audit_subtitle: 'يتتبع كل إضافة وتعديل وبيع وحذف ومَن قام به والوقت بدقة',
+        audit_clear_btn: 'مسح السجل',
+        audit_col_time: 'الوقت والتاريخ',
+        audit_col_user: 'المستخدم',
+        audit_col_action: 'الحركة',
+        audit_col_details: 'التفاصيل',
+        audit_empty: 'لا توجد حركات مسجلة بعد.',
+        invoices_title: 'فواتير تسليم المبالغ والمنتجات',
+        invoices_subtitle: 'ظاهرة للمالك والشريك والمشغل — مع إمكانية تصدير أي فاتورة بصيغة PDF',
+        add_invoice_btn: 'إضافة فاتورة جديدة',
+        inv_col_no: 'رقم الفاتورة',
+        inv_col_brand: 'اسم - الماركة (المنتج)',
+        inv_col_shipment: 'رمز الدفعة',
+        inv_col_qty: 'العدد',
+        inv_col_amount: 'المبلغ المستلم',
+        inv_col_codes: 'أكواد المنتجات',
+        inv_col_date: 'التاريخ',
+        invoices_empty: 'لا توجد فواتير مسجلة حالياً.',
+        modal_invoice_title: 'إضافة فاتورة تسليم جديدة',
+        inv_amount_label: 'المبلغ المستلم (ج.م) *',
+        inv_qty_label: 'عدد المنتجات *',
+        inv_brand_label: 'اسم - الماركة (المنتج) *',
+        inv_shipment_label: 'رمز الدفعة',
+        inv_codes_label: 'أكواد المنتجات *',
+        inv_from_label: 'مُسلّم المبلغ (من)',
+        inv_to_label: 'مُسلّم له (الشريك) *',
+        inv_date_label: 'التاريخ *',
+        btn_save_invoice: 'حفظ الفاتورة',
         add_product_btn: 'إضافة منتج',
         add_piece_btn: 'إضافة قطعة',
         pending_banner_title: 'طلبات انضمام جديدة بانتظار موافقتك',
@@ -1116,8 +1344,47 @@
         nav_inventory: 'Inventory',
         nav_accounts: 'Accounts & Profit',
         nav_accounts_short: 'Accounts',
+        nav_invoices: 'Invoices',
         nav_users: 'Requests & Users',
         nav_users_short: 'Users',
+        nav_audit: 'Audit Log',
+        nav_audit_short: 'Log',
+        monthly_report_title: 'Monthly Net Report',
+        monthly_report_sub: 'Summary of sales, costs, expenses & net profit by month',
+        mr_sold_count: 'Items Sold',
+        mr_revenue: 'Total Sales',
+        mr_cost: 'Cost of Sold',
+        mr_fees_exp: 'Fees & Expenses',
+        mr_net_profit: 'Monthly Net Profit',
+        audit_title: 'Audit Log (Owner Only)',
+        audit_subtitle: 'Tracks every add, edit, sale & delete with user and timestamp',
+        audit_clear_btn: 'Clear Log',
+        audit_col_time: 'Date & Time',
+        audit_col_user: 'User',
+        audit_col_action: 'Action',
+        audit_col_details: 'Details',
+        audit_empty: 'No activity recorded yet.',
+        invoices_title: 'Payment & Product Handover Invoices',
+        invoices_subtitle: 'Visible to Owner, Partner & Operator — Export any invoice as PDF',
+        add_invoice_btn: 'New Invoice',
+        inv_col_no: 'Invoice #',
+        inv_col_brand: 'Name - Brand (Product)',
+        inv_col_shipment: 'Batch Code',
+        inv_col_qty: 'Qty',
+        inv_col_amount: 'Amount Received',
+        inv_col_codes: 'Product Codes',
+        inv_col_date: 'Date',
+        invoices_empty: 'No invoices recorded yet.',
+        modal_invoice_title: 'Add New Handover Invoice',
+        inv_amount_label: 'Amount Received (EGP) *',
+        inv_qty_label: 'Number of Products *',
+        inv_brand_label: 'Name - Brand (Product) *',
+        inv_shipment_label: 'Batch Code',
+        inv_codes_label: 'Product Codes *',
+        inv_from_label: 'Paid By (From)',
+        inv_to_label: 'Delivered To (Partner) *',
+        inv_date_label: 'Date *',
+        btn_save_invoice: 'Save Invoice',
         add_product_btn: 'Add Product',
         add_piece_btn: 'Add Item',
         pending_banner_title: 'New join requests awaiting your approval',
@@ -1307,7 +1574,9 @@
       settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
       users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
       watches: [],
-      expenses: []
+      expenses: [],
+      invoices: [],
+      auditLog: []
     };
     let currentUser = null;
     let statusChart = null;
@@ -1399,7 +1668,9 @@
             settings: parsed.settings || state.settings,
             users: (Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : state.users,
             watches: Array.isArray(parsed.watches) ? parsed.watches : state.watches,
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : state.expenses
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : state.expenses,
+            invoices: Array.isArray(parsed.invoices) ? parsed.invoices : state.invoices,
+            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : (state.auditLog || [])
           };
           ensureDefaultUsers();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1432,7 +1703,9 @@
               settings: parsed.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
               users: Array.isArray(parsed.users) ? parsed.users : [],
               watches: Array.isArray(parsed.watches) ? parsed.watches : [],
-              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+              auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
             };
           }
         } catch (e) {}
@@ -1598,6 +1871,10 @@
       document.getElementById('btn-add-watch-inv').classList.toggle('hidden', isPartner);
       document.getElementById('nav-users-desktop').classList.toggle('hidden', !isOwner);
       document.getElementById('nav-users-mobile').classList.toggle('hidden', !isOwner);
+      const navAuditD = document.getElementById('nav-audit-desktop');
+      const navAuditM = document.getElementById('nav-audit-mobile');
+      if (navAuditD) navAuditD.classList.toggle('hidden', !isOwner);
+      if (navAuditM) navAuditM.classList.toggle('hidden', !isOwner);
 
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const tab = btn.dataset.tab;
@@ -1639,7 +1916,7 @@
     }
 
     function switchTab(tab) {
-      ['dashboard', 'inventory', 'accounts', 'users'].forEach(id => {
+      ['dashboard', 'inventory', 'accounts', 'invoices', 'users', 'audit'].forEach(id => {
         const sec = document.getElementById(`tab-${id}`);
         if (sec) sec.classList.toggle('hidden', id !== tab);
       });
@@ -1658,7 +1935,162 @@
       renderDashboard();
       renderInventory();
       renderAccounts();
+      renderMonthlyReport();
+      renderInvoices();
+      renderAuditLog();
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    // ====== AUDIT LOG (OWNER ONLY) ======
+    function logActivity(action, details) {
+      if (!Array.isArray(state.auditLog)) state.auditLog = [];
+      state.auditLog.unshift({
+        id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        user: currentUser ? currentUser.name : 'System',
+        role: currentUser ? currentUser.role : 'system',
+        action,
+        details,
+        ts: Date.now()
+      });
+      if (state.auditLog.length > 500) state.auditLog = state.auditLog.slice(0, 500);
+    }
+
+    function clearAuditLog() {
+      if (!currentUser || currentUser.role !== 'owner') return;
+      state.auditLog = [];
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم مسح سجل الحركات' : 'Audit log cleared', 'info');
+    }
+
+    function renderAuditLog() {
+      const tbody = document.getElementById('audit-table-body');
+      const emptyEl = document.getElementById('audit-empty');
+      if (!tbody || !emptyEl) return;
+      const list = Array.isArray(state.auditLog) ? state.auditLog : [];
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = list.map(entry => {
+        const dt = entry.ts ? new Date(entry.ts).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US') : '-';
+        return `
+          <tr>
+            <td class="px-4 py-2.5 text-xs tabular-nums" style="color: var(--text-muted);">${dt}</td>
+            <td class="px-4 py-2.5 text-xs font-semibold">${entry.user || '-'}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-info">${entry.action}</span></td>
+            <td class="px-4 py-2.5 text-xs" style="color: var(--text-secondary);">${entry.details || '-'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ====== MONTHLY NET REPORT (OWNER & PARTNER) ======
+    function getMonthKey(ts) {
+      const d = new Date(Number(ts || Date.now()));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function calculateMonthlyMetrics(monthKey) {
+      const visible = getVisibleWatches();
+      const soldInMonth = visible.filter(w => w.status === 'sold' && getMonthKey(w.soldAt || w.createdAt) === monthKey);
+      let revenue = 0, cost = 0, fees = 0;
+      soldInMonth.forEach(w => {
+        revenue += Number(w.salePrice || 0);
+        cost += Number(w.cost || 0) + Number(w.packaging || 0);
+        fees += Number(w.saleFee || 0);
+      });
+      const isPartner = currentUser && currentUser.role === 'partner';
+      const expenses = isPartner ? 0 : state.expenses
+        .filter(ex => getMonthKey(ex.createdAt) === monthKey)
+        .reduce((s, ex) => s + Number(ex.amount || 0), 0);
+      return {
+        monthKey,
+        soldCount: soldInMonth.length,
+        revenue,
+        cost,
+        fees,
+        expenses,
+        feesAndExp: fees + expenses,
+        netProfit: revenue - cost - fees - expenses
+      };
+    }
+
+    function renderMonthlyReport() {
+      const input = document.getElementById('report-month-input');
+      if (!input) return;
+      if (!input.value) {
+        const now = new Date();
+        input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      const m = calculateMonthlyMetrics(input.value);
+      const cur = t('currency');
+      document.getElementById('mr-sold-count').textContent = m.soldCount;
+      document.getElementById('mr-revenue').textContent = `${formatMoney(m.revenue)} ${cur}`;
+      document.getElementById('mr-cost').textContent = `${formatMoney(m.cost)} ${cur}`;
+      document.getElementById('mr-fees-exp').textContent = `${formatMoney(m.feesAndExp)} ${cur}`;
+      document.getElementById('mr-net-profit').textContent = `${formatMoney(m.netProfit)} ${cur}`;
+    }
+
+    function exportMonthlyReportPDF() {
+      const input = document.getElementById('report-month-input');
+      const monthKey = (input && input.value) ? input.value : getMonthKey(Date.now());
+      const m = calculateMonthlyMetrics(monthKey);
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast(currentLang === 'ar' ? 'يرجى السماح بالنوافذ المنبثقة لتصدير الـ PDF' : 'Please allow popups to export PDF', 'error');
+        return;
+      }
+      const isAr = currentLang === 'ar';
+      const cur = isAr ? 'ج.م' : 'EGP';
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="${isAr ? 'ar' : 'en'}" dir="${isAr ? 'rtl' : 'ltr'}">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${isAr ? 'تقرير شهري' : 'Monthly Report'} - ${monthKey}</title>
+          <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+          <style>
+            body { font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; color: #111827; padding: 32px; max-width: 720px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0E6B7B; padding-bottom: 16px; margin-bottom: 24px; }
+            .brand { font-size: 24px; font-weight: 700; color: #0E6B7B; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+            .box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 14px; background: #F9FAFB; }
+            .label { font-size: 12px; color: #6B7280; margin-bottom: 4px; }
+            .value { font-size: 18px; font-weight: 700; }
+            .net-box { border: 2px solid #0E6B7B; background: #E6F2F4; border-radius: 10px; padding: 18px; text-align: center; margin-top: 20px; }
+            .net-val { font-size: 28px; font-weight: 700; color: #0E6B7B; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="brand">${isAr ? 'متجر حيدرة' : 'Haidara Store'}</div>
+              <div style="font-size:13px;color:#6B7280;">${isAr ? 'التقرير الشهري الصافي' : 'Monthly Net Report'}</div>
+            </div>
+            <div style="font-size:14px;font-weight:700;">${monthKey}</div>
+          </div>
+          <div class="grid">
+            <div class="box"><div class="label">${isAr ? 'عدد القطع المباعة' : 'Items Sold'}</div><div class="value">${m.soldCount}</div></div>
+            <div class="box"><div class="label">${isAr ? 'إجمالي المبيعات' : 'Total Sales'}</div><div class="value" style="color:#15803D;">${formatMoney(m.revenue)} ${cur}</div></div>
+            <div class="box"><div class="label">${isAr ? 'تكلفة البضاعة المباعة' : 'Cost of Sold'}</div><div class="value">${formatMoney(m.cost)} ${cur}</div></div>
+            <div class="box"><div class="label">${isAr ? 'العمولات والمصاريف' : 'Fees & Expenses'}</div><div class="value" style="color:#B91C1C;">${formatMoney(m.feesAndExp)} ${cur}</div></div>
+          </div>
+          <div class="net-box">
+            <div class="label">${isAr ? 'صافي ربح الشهر' : 'Monthly Net Profit'}</div>
+            <div class="net-val">${formatMoney(m.netProfit)} ${cur}</div>
+          </div>
+          <div class="no-print" style="text-align:center;margin-top:24px;">
+            <button onclick="window.print()" style="background:#0E6B7B;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:bold;cursor:pointer;font-family:inherit;">
+              ${isAr ? 'طباعة / حفظ كـ PDF' : 'Print / Save as PDF'}
+            </button>
+          </div>
+          <script>setTimeout(() => window.print(), 400);<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     function approveUser(id, role) {
@@ -1666,6 +2098,7 @@
       if (!u) return;
       u.status = 'approved';
       if (role) u.role = role;
+      logActivity(currentLang === 'ar' ? 'قبول مستخدم' : 'Approve User', `${u.name} (${getRoleLabel(u.role)})`);
       saveData();
       showToast(currentLang === 'ar' ? `تمت الموافقة على ${u.name}` : `Approved ${u.name}`);
     }
@@ -1674,12 +2107,15 @@
       const u = state.users.find(x => x.id === id);
       if (!u) return;
       u.status = 'rejected';
+      logActivity(currentLang === 'ar' ? 'رفض مستخدم' : 'Reject User', `${u.name}`);
       saveData();
       showToast(currentLang === 'ar' ? `تم رفض طلب ${u.name}` : `Rejected ${u.name}`, 'info');
     }
 
     function deleteUser(id) {
+      const u = state.users.find(x => x.id === id);
       state.users = state.users.filter(x => x.id !== id);
+      if (u) logActivity(currentLang === 'ar' ? 'حذف مستخدم' : 'Delete User', `${u.name}`);
       saveData();
       showToast(currentLang === 'ar' ? 'تم حذف المستخدم' : 'User deleted', 'info');
     }
@@ -2101,8 +2537,10 @@
           data.createdAt = state.watches[idx].createdAt || data.createdAt;
           state.watches[idx] = { ...state.watches[idx], ...data };
         }
+        logActivity(currentLang === 'ar' ? 'تعديل منتج' : 'Edit Product', `${data.code} - ${data.model}`);
       } else {
         state.watches.push(data);
+        logActivity(currentLang === 'ar' ? 'إضافة منتج' : 'Add Product', `${data.code} - ${data.model} (${data.warehouse})`);
       }
       closeWatchModal();
       saveData();
@@ -2110,7 +2548,9 @@
     }
 
     function deleteWatch(id) {
+      const w = state.watches.find(x => x.id === id);
       state.watches = state.watches.filter(x => x.id !== id);
+      if (w) logActivity(currentLang === 'ar' ? 'حذف منتج' : 'Delete Product', `${w.code} - ${w.model}`);
       saveData();
       showToast(currentLang === 'ar' ? 'تم حذف المنتج' : 'Product deleted', 'info');
     }
@@ -2172,6 +2612,7 @@
       w.saleFee = Number(document.getElementById('sell-fee').value || 0);
       w.saleChannel = currentSaleChannel;
       w.soldAt = Date.now();
+      logActivity(currentLang === 'ar' ? 'بيع منتج' : 'Product Sold', `${w.code} - ${formatMoney(w.salePrice)} ${t('currency')}`);
       closeSellModal();
       saveData();
       showToast(currentLang === 'ar' ? 'تم تسجيل البيع بنجاح' : 'Sale recorded successfully');
@@ -2196,13 +2637,195 @@
         amount: Number(document.getElementById('expense-amount').value || 0),
         createdAt: Date.now()
       });
+      logActivity(currentLang === 'ar' ? 'إضافة مصروف' : 'Add Expense', `${document.getElementById('expense-title').value.trim()} - ${document.getElementById('expense-amount').value}`);
       closeExpenseModal();
       saveData();
       showToast(currentLang === 'ar' ? 'تم حفظ المصروف' : 'Expense saved');
     }
     function deleteExpense(id) {
+      const ex = state.expenses.find(x => x.id === id);
       state.expenses = state.expenses.filter(x => x.id !== id);
+      if (ex) logActivity(currentLang === 'ar' ? 'حذف مصروف' : 'Delete Expense', `${ex.title}`);
       saveData();
+    }
+
+    // ====== INVOICES (VISIBLE TO ALL ROLES + PDF EXPORT) ======
+    function openInvoiceModal() {
+      document.getElementById('invoice-form').reset();
+      document.getElementById('inv-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('inv-from').value = currentUser && currentUser.role === 'operator' ? currentUser.name : 'محمود / المخزن';
+      const toSel = document.getElementById('inv-to');
+      if (toSel) {
+        const partners = state.users.filter(u => u.role !== 'operator' && u.status === 'approved');
+        toSel.innerHTML = partners.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+      }
+      document.getElementById('invoice-modal').classList.remove('hidden');
+      document.getElementById('invoice-modal').classList.add('flex');
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('invoice-modal').classList.add('hidden');
+      document.getElementById('invoice-modal').classList.remove('flex');
+    }
+
+    function saveInvoice(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.invoices)) state.invoices = [];
+      const nextNum = 1001 + state.invoices.length;
+      const invoice = {
+        id: 'inv_' + Date.now(),
+        number: `INV-${nextNum}`,
+        amount: Number(document.getElementById('inv-amount').value || 0),
+        qty: Number(document.getElementById('inv-qty').value || 1),
+        brand: document.getElementById('inv-brand').value.trim(),
+        shipment: document.getElementById('inv-shipment').value.trim(),
+        codes: document.getElementById('inv-codes').value.trim(),
+        from: document.getElementById('inv-from').value.trim(),
+        to: document.getElementById('inv-to').value,
+        date: document.getElementById('inv-date').value,
+        notes: document.getElementById('inv-notes').value.trim(),
+        createdBy: currentUser ? currentUser.name : '',
+        createdAt: Date.now()
+      };
+      state.invoices.push(invoice);
+      logActivity(currentLang === 'ar' ? 'إضافة فاتورة' : 'Add Invoice', `${invoice.number} - ${formatMoney(invoice.amount)} ${t('currency')} (${invoice.brand})`);
+      closeInvoiceModal();
+      saveData();
+      showToast(currentLang === 'ar' ? `تم حفظ الفاتورة ${invoice.number} بنجاح` : `Invoice ${invoice.number} saved`);
+    }
+
+    function deleteInvoice(id) {
+      const inv = (state.invoices || []).find(x => x.id === id);
+      state.invoices = (state.invoices || []).filter(x => x.id !== id);
+      if (inv) logActivity(currentLang === 'ar' ? 'حذف فاتورة' : 'Delete Invoice', `${inv.number}`);
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حذف الفاتورة' : 'Invoice deleted', 'info');
+    }
+
+    function renderInvoices() {
+      const tbody = document.getElementById('invoices-table-body');
+      const emptyEl = document.getElementById('invoices-empty');
+      if (!tbody || !emptyEl) return;
+      const list = (state.invoices || []).slice().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      const cur = t('currency');
+      tbody.innerHTML = list.map(inv => `
+        <tr>
+          <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${inv.number}</td>
+          <td class="px-4 py-3 font-medium">${inv.brand}</td>
+          <td class="px-4 py-3 text-xs" style="color: var(--text-muted);">${inv.shipment || '-'}</td>
+          <td class="px-4 py-3 font-bold tabular-nums">${inv.qty}</td>
+          <td class="px-4 py-3 font-bold tabular-nums" style="color: var(--positive);">${formatMoney(inv.amount)} ${cur}</td>
+          <td class="px-4 py-3 text-xs tabular-nums" dir="ltr" style="max-width: 180px; white-space: normal;">${inv.codes}</td>
+          <td class="px-4 py-3 text-xs tabular-nums" style="color: var(--text-secondary);">${inv.date || '-'}</td>
+          <td class="px-4 py-3 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick="exportInvoicePDF('${inv.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-info flex items-center gap-1">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+              </button>
+              ${currentUser && currentUser.role === 'owner'
+                ? `<button onclick="deleteInvoice('${inv.id}')" class="px-2 py-1 rounded-lg text-xs font-semibold badge-danger"><i class="fa-solid fa-trash"></i></button>`
+                : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportInvoicePDF(id) {
+      const inv = (state.invoices || []).find(x => x.id === id);
+      if (!inv) return;
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast(currentLang === 'ar' ? 'يرجى السماح بالنوافذ المنبثقة لتصدير الـ PDF' : 'Please allow popups to export PDF', 'error');
+        return;
+      }
+      const isAr = currentLang === 'ar';
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="${isAr ? 'ar' : 'en'}" dir="${isAr ? 'rtl' : 'ltr'}">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${inv.number} - Haidara Store</title>
+          <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+          <style>
+            body { font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; color: #111827; padding: 32px; max-width: 720px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0E6B7B; padding-bottom: 16px; margin-bottom: 24px; }
+            .brand { font-size: 24px; font-weight: 700; color: #0E6B7B; }
+            .meta { text-align: ${isAr ? 'left' : 'right'}; font-size: 13px; color: #4B5563; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+            .box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 12px; background: #F9FAFB; }
+            .label { font-size: 11px; color: #6B7280; margin-bottom: 4px; }
+            .value { font-size: 15px; font-weight: 700; }
+            .amount-box { border: 2px solid #15803D; background: #ECFDF5; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0; }
+            .amount-val { font-size: 28px; font-weight: 700; color: #15803D; }
+            .codes-box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 14px; margin-bottom: 20px; }
+            .footer { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: #6B7280; border-top: 1px dashed #DCE1E8; padding-top: 16px; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="brand">${isAr ? 'متجر حيدرة' : 'Haidara Store'}</div>
+              <div style="font-size:12px;color:#6B7280;">${isAr ? 'إيصال / فاتورة تسليم مبلغ ومنتجات' : 'Payment & Product Handover Invoice'}</div>
+            </div>
+            <div class="meta">
+              <div><strong>${inv.number}</strong></div>
+              <div>${isAr ? 'التاريخ:' : 'Date:'} ${inv.date || '-'}</div>
+            </div>
+          </div>
+
+          <div class="amount-box">
+            <div class="label">${isAr ? 'إجمالي المبلغ المستلم' : 'Total Amount Received'}</div>
+            <div class="amount-val">${formatMoney(inv.amount)} ${isAr ? 'ج.م' : 'EGP'}</div>
+          </div>
+
+          <div class="grid">
+            <div class="box">
+              <div class="label">${isAr ? 'اسم - الماركة (المنتج)' : 'Name - Brand (Product)'}</div>
+              <div class="value">${inv.brand}</div>
+            </div>
+            <div class="box">
+              <div class="label">${isAr ? 'عدد المنتجات' : 'Number of Products'}</div>
+              <div class="value">${inv.qty}</div>
+            </div>
+            <div class="box">
+              <div class="label">${isAr ? 'رمز الدفعة' : 'Batch Code'}</div>
+              <div class="value">${inv.shipment || '-'}</div>
+            </div>
+            <div class="box">
+              <div class="label">${isAr ? 'مُسلّم المبلغ (من)' : 'Paid By (From)'}</div>
+              <div class="value">${inv.from || '-'}</div>
+            </div>
+            <div class="box" style="grid-column: span 2;">
+              <div class="label">${isAr ? 'مُسلّم له (الشريك)' : 'Delivered To (Partner)'}</div>
+              <div class="value">${inv.to || '-'}</div>
+            </div>
+          </div>
+
+          <div class="codes-box">
+            <div class="label">${isAr ? 'أكواد المنتجات' : 'Product Codes'}</div>
+            <div style="font-size:14px;font-weight:600;margin-top:6px;direction:ltr;text-align:${isAr ? 'right' : 'left'};">${inv.codes}</div>
+          </div>
+
+          ${inv.notes ? `<div class="codes-box"><div class="label">${isAr ? 'ملاحظات' : 'Notes'}</div><div style="font-size:13px;margin-top:4px;">${inv.notes}</div></div>` : ''}
+
+          <div class="no-print" style="text-align:center;margin-top:24px;">
+            <button onclick="window.print()" style="background:#0E6B7B;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:bold;cursor:pointer;font-family:inherit;">
+              ${isAr ? 'طباعة / حفظ كـ PDF' : 'Print / Save as PDF'}
+            </button>
+          </div>
+          <script>setTimeout(() => window.print(), 400);<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
     }
 
     // ====== BACKUP ======
@@ -2325,6 +2948,7 @@
     function saveSettings() {
       state.settings.boxCost = Number(document.getElementById('setting-box-cost').value || 35);
       state.settings.noonPct = Number(document.getElementById('setting-noon-pct').value || 30);
+      logActivity(currentLang === 'ar' ? 'تحديث الإعدادات' : 'Update Settings', `Box: ${state.settings.boxCost}, Noon: ${state.settings.noonPct}%`);
       closeSettingsModal();
       saveData();
       showToast(currentLang === 'ar' ? 'تم حفظ الإعدادات' : 'Settings saved');

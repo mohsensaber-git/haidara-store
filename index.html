@@ -938,14 +938,15 @@
     const STORAGE_KEY = 'haidara_watches_db_v3';
     const THEME_KEY = 'haidara_theme_v1';
     const LANG_KEY = 'haidara_lang_v1';
+    const SESSION_KEY = 'haidara_session_v1';
+    const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
     const CLOUD_DB_URL = 'https://haidara-store-default-rtdb.firebaseio.com/haidara_store.json';
 
-    // Rate Limiting
     const RATE_LIMIT_KEY = 'haidara_login_attempts';
     const MAX_ATTEMPTS = 5;
     const LOCKOUT_MS = 60000;
 
-    // ===================== I18N DICTIONARY (AR / EN) =====================
+    // ====== I18N DICTIONARY ======
     const I18N = {
       ar: {
         brand_name: 'متجر حيدرة',
@@ -954,20 +955,20 @@
         auth_register_tab: 'إنشاء حساب جديد',
         email_label: 'البريد الإلكتروني (Gmail) *',
         password_label: 'كلمة المرور *',
-        login_btn: 'دخول إلى اللوحة',
-        security_note: 'محمي بتشفير SHA-256 ونظام منع التخمين (Rate Limit)',
+        password_min_label: 'كلمة المرور (6 أحرف على الأقل) *',
+        confirm_password_label: 'تأكيد كلمة المرور *',
+        confirm_password_ph: 'أعد كتابة كلمة المرور',
         first_name_label: 'الاسم الأول *',
-        first_name_ph: 'أحمد',
         last_name_label: 'الاسم الأخير *',
+        first_name_ph: 'أحمد',
         last_name_ph: 'حيدرة',
         requested_role_label: 'نوع الحساب المطلوب *',
         role_owner: 'مالك / تاجر',
         role_partner: 'شريك',
         role_operator: 'مخزن / مشغل',
-        password_min_label: 'كلمة المرور (6 أحرف على الأقل) *',
-        confirm_password_label: 'تأكيد كلمة المرور *',
-        confirm_password_ph: 'أعد كتابة كلمة المرور',
+        login_btn: 'دخول إلى اللوحة',
         register_btn: 'إرسال طلب التسجيل للمالك',
+        security_note: 'محمي بتشفير SHA-256 ونظام منع التخمين (Rate Limit)',
         nav_dashboard: 'لوحة التحكم',
         nav_home_short: 'الرئيسية',
         nav_inventory: 'المخزن',
@@ -1003,10 +1004,10 @@
         col_buy_price: 'سعر الشراء',
         col_sell: 'البيع',
         col_sell_price: 'سعر البيع',
-        col_expected: 'المتوقع',
         col_cost: 'التكلفة',
         col_fee: 'عمولة/شحن',
         col_net_profit: 'صافي الربح',
+        col_expected: 'المتوقع',
         col_warehouse: 'المخزن',
         col_status: 'الحالة',
         col_actions: 'إجراءات',
@@ -1041,6 +1042,7 @@
         approved_users_title: 'المستخدمون المعتمدون',
         add_user_manual_btn: '+ إضافة مستخدم يدوياً',
         modal_add_product: 'إضافة منتج جديد',
+        modal_edit_product: 'تعديل المنتج',
         label_product_code: 'كود المنتج *',
         btn_generate_code: 'توليد كود',
         code_hint: 'يمكنك كتابة كود آخره رقم، وسيتزايد تلقائياً (+1) مع كل منتج جديد من نفس النوع.',
@@ -1055,6 +1057,7 @@
         label_notes: 'ملاحظات',
         notes_ph: 'اللون، المينا، أي تفاصيل إضافية...',
         btn_cancel: 'إلغاء',
+        btn_close: 'إغلاق',
         btn_save_product: 'حفظ المنتج',
         modal_sell_title: 'تسجيل بيع منتج',
         label_total_cost: 'التكلفة الإجمالية:',
@@ -1085,48 +1088,39 @@
         ph_user_name: 'الاسم',
         ph_user_pass: 'كلمة المرور (6 أحرف+)',
         btn_add_user: '+ إضافة مستخدم',
-        btn_close: 'إغلاق',
-        btn_save_settings: 'حفظ الإعدادات',
-        btn_sell: 'بيع',
-        btn_accept_op: 'قبول (مخزن)',
-        btn_accept_partner: 'قبول (شريك)',
-        btn_reject: 'رفض',
-        btn_delete: 'حذف',
-        badge_pending: 'قيد المراجعة',
-        primary_account: 'حساب أساسي',
-        requested_as: 'طلب الانضمام كـ:',
+        btn_save_settings: 'حفظ الإعدادات'
       },
       en: {
         brand_name: 'Haidara Store',
         brand_subtitle: 'Inventory & Accounting System',
         auth_login_tab: 'Sign In',
         auth_register_tab: 'Create Account',
-        email_label: 'Email Address (Gmail) *',
+        email_label: 'Email (Gmail) *',
         password_label: 'Password *',
-        login_btn: 'Sign In to Dashboard',
-        security_note: 'Protected by SHA-256 hashing & Rate Limiting',
+        password_min_label: 'Password (min 6 chars) *',
+        confirm_password_label: 'Confirm Password *',
+        confirm_password_ph: 'Re-enter password',
         first_name_label: 'First Name *',
-        first_name_ph: 'Ahmed',
         last_name_label: 'Last Name *',
+        first_name_ph: 'Ahmed',
         last_name_ph: 'Haidara',
         requested_role_label: 'Requested Role *',
         role_owner: 'Owner / Merchant',
         role_partner: 'Partner',
         role_operator: 'Warehouse / Operator',
-        password_min_label: 'Password (min 6 chars) *',
-        confirm_password_label: 'Confirm Password *',
-        confirm_password_ph: 'Re-enter password',
-        register_btn: 'Submit Join Request',
+        login_btn: 'Sign In to Dashboard',
+        register_btn: 'Submit Registration Request',
+        security_note: 'Protected by SHA-256 hashing & Rate Limiting',
         nav_dashboard: 'Dashboard',
         nav_home_short: 'Home',
         nav_inventory: 'Inventory',
         nav_accounts: 'Accounts & Profit',
         nav_accounts_short: 'Accounts',
         nav_users: 'Requests & Users',
-        nav_users_short: 'Requests',
+        nav_users_short: 'Users',
         add_product_btn: 'Add Product',
         add_piece_btn: 'Add Item',
-        pending_banner_title: 'New join requests awaiting approval',
+        pending_banner_title: 'New join requests awaiting your approval',
         kpi_total_products: 'Total Registered Products',
         warehouse_mohsen: 'Mohsen Warehouse',
         warehouse_mahmoud: 'Mahmoud Warehouse',
@@ -1134,11 +1128,11 @@
         status_transit: 'In Transit',
         status_sold: 'Sold',
         kpi_capital_title: 'Total Goods Cost (All)',
-        kpi_capital_sub: 'Includes arrived, in transit & sold',
+        kpi_capital_sub: 'Includes arrived, transit & sold',
         kpi_revenue_title: 'Total Sales Revenue',
-        kpi_revenue_sub: 'Gross sales before fees & cost',
+        kpi_revenue_sub: 'Before fees & product cost',
         kpi_profit_title: 'Total Net Profit',
-        kpi_profit_sub: 'After deducting cost, fees & expenses',
+        kpi_profit_sub: 'After product cost, fees & expenses',
         currency: 'EGP',
         chart_title: 'Inventory Distribution',
         recent_products_title: 'Recently Added Products',
@@ -1152,106 +1146,99 @@
         col_buy_price: 'Buy Price',
         col_sell: 'Sell',
         col_sell_price: 'Sell Price',
-        col_expected: 'Expected',
         col_cost: 'Cost',
-        col_fee: 'Fee / Shipping',
+        col_fee: 'Fee/Shipping',
         col_net_profit: 'Net Profit',
+        col_expected: 'Expected',
         col_warehouse: 'Warehouse',
         col_status: 'Status',
         col_actions: 'Actions',
         col_name: 'Name',
         col_email: 'Email',
         col_role: 'Role',
-        op_total_label: 'Total Items in Your Warehouse',
-        search_ph: 'Search by code, model, or shipment #...',
+        op_total_label: 'Your Warehouse Products',
+        search_ph: 'Search by code, model, or shipment...',
         filter_all_statuses: 'All Statuses',
         filter_all_warehouses: 'All Warehouses',
         filter_all_partners: 'All Partners',
         time_all: 'All Time',
         time_today: 'Today',
-        time_week: 'Last Week',
-        time_month: 'Last Month',
+        time_week: 'Last 7 Days',
+        time_month: 'Last 30 Days',
         time_year: 'Last Year',
         sort_latest: 'Sort: Latest',
         sort_asc: 'Price: Low to High',
         sort_desc: 'Price: High to Low',
         inventory_empty: 'No products match your search',
         acc_capital: 'Total Capital (Goods)',
-        acc_revenue: 'Total Revenue',
+        acc_revenue: 'Total Revenue (Sales)',
         acc_expenses: 'External Expenses & Fees',
         acc_net_profit: 'Final Net Profit',
-        sales_ledger_title: 'Sales & Profit Ledger',
+        sales_ledger_title: 'Sales & Profit Ledger per Item',
         sales_empty: 'No sales recorded yet.',
         expenses_title: 'External Expenses',
         add_expense_btn: '+ New Expense',
         expenses_empty: 'No external expenses recorded.',
-        pending_requests_title: 'New Join Requests',
-        pending_empty: 'No pending join requests.',
+        pending_requests_title: 'Pending Join Requests',
+        pending_empty: 'No pending join requests right now.',
         approved_users_title: 'Approved Users',
         add_user_manual_btn: '+ Add User Manually',
         modal_add_product: 'Add New Product',
+        modal_edit_product: 'Edit Product',
         label_product_code: 'Product Code *',
         btn_generate_code: 'Generate Code',
-        code_hint: 'Enter a code ending with a number; it auto-increments (+1) per model.',
+        code_hint: 'Enter a code ending with a number; it will auto-increment (+1) per product type.',
         label_model_type: 'Model / Type *',
         label_shipment: 'Shipment #',
         label_buy_price: 'Buy Price *',
         label_sell_price: 'Sell Price *',
-        label_add_box: 'Add Box & Bag',
+        label_add_box: 'Include Box & Bag',
         label_status: 'Status *',
         label_warehouse: 'Warehouse *',
-        label_partner: 'Assigned To (Owner / Partner) *',
+        label_partner: 'Belongs to (Owner / Partner) *',
         label_notes: 'Notes',
-        notes_ph: 'Color, dial, extra details...',
+        notes_ph: 'Color, dial, or extra details...',
         btn_cancel: 'Cancel',
+        btn_close: 'Close',
         btn_save_product: 'Save Product',
-        modal_sell_title: 'Record Sale',
+        modal_sell_title: 'Record Product Sale',
         label_total_cost: 'Total Cost:',
         label_sale_channel: 'Sale Channel',
         channel_direct: 'Direct (0%)',
-        channel_noon_prefix: 'Noon (Fee',
+        channel_noon_prefix: 'Noon (fee',
         label_fees: 'Fees / Shipping',
         btn_confirm_sale: 'Confirm Sale',
         modal_expense_title: 'Record External Expense',
-        label_expense_desc: 'Description *',
+        label_expense_desc: 'Expense Description *',
         label_amount: 'Amount *',
         btn_save_expense: 'Save Expense',
         modal_backup_title: 'Backup & Data Export',
         btn_export_json: 'Export Backup (JSON)',
-        btn_export_csv: 'Export Inventory (CSV)',
-        modal_settings_title: 'Pricing & Defaults Settings',
+        btn_export_csv: 'Export Products Table (CSV)',
+        modal_settings_title: 'Default Pricing & Settings',
         setting_box_cost: 'Default Box & Bag Cost',
         setting_noon_pct: 'Default Noon Fee (%)',
-        setting_catalog_title: 'Product Models Catalog',
-        setting_add_model_title: 'Add New Model to Catalog',
+        setting_catalog_title: 'Models & Products Catalog',
+        setting_add_model_title: 'Add New Model / Product to Catalog',
         ph_model_name: 'Model / Product Name',
         ph_buy: 'Buy',
         ph_sell: 'Sell',
         btn_add_to_catalog: '+ Add to Catalog',
         setting_users_title: 'Users & Partner Payments',
-        setting_users_sub: 'Manage partner payouts or add new users directly.',
+        setting_users_sub: 'Manage partner paid totals or add new users directly.',
         setting_add_user_title: 'Add New User',
         ph_user_name: 'Name',
         ph_user_pass: 'Password (6+ chars)',
         btn_add_user: '+ Add User',
-        btn_close: 'Close',
-        btn_save_settings: 'Save Settings',
-        btn_sell: 'Sell',
-        btn_accept_op: 'Approve (Stock)',
-        btn_accept_partner: 'Approve (Partner)',
-        btn_reject: 'Reject',
-        btn_delete: 'Delete',
-        badge_pending: 'Pending',
-        primary_account: 'Primary',
-        requested_as: 'Requested role:',
+        btn_save_settings: 'Save Settings'
       }
     };
 
-    let currentLang = localStorage.getItem(LANG_KEY) || 'ar';
     let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+    let currentLang = localStorage.getItem(LANG_KEY) || 'ar';
 
     function t(key) {
-      return (I18N[currentLang] && I18N[currentLang][key]) || I18N.ar[key] || key;
+      return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.ar[key] || key);
     }
 
     function applyTheme(theme) {
@@ -1259,7 +1246,7 @@
       document.documentElement.setAttribute('data-theme', currentTheme);
       localStorage.setItem(THEME_KEY, currentTheme);
       document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
-        icon.className = `theme-toggle-icon fa-solid ${currentTheme === 'dark' ? 'fa-sun' : 'fa-moon'}`;
+        icon.className = `theme-toggle-icon fa-solid ${currentTheme === 'dark' ? 'fa-sun' : 'fa-moon'} text-[11px]`;
       });
       if (statusChart) updateChart();
     }
@@ -1270,12 +1257,12 @@
 
     function applyLang(lang) {
       currentLang = lang === 'en' ? 'en' : 'ar';
-      document.documentElement.lang = currentLang;
-      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
       localStorage.setItem(LANG_KEY, currentLang);
 
       document.querySelectorAll('.lang-toggle-label').forEach(el => {
-        el.textContent = currentLang === 'ar' ? 'EN' : 'ع';
+        el.textContent = currentLang === 'ar' ? 'EN' : 'AR';
       });
       document.querySelectorAll('[data-i18n]').forEach(el => {
         const key = el.getAttribute('data-i18n');
@@ -1286,37 +1273,17 @@
         if (I18N[currentLang][key]) el.setAttribute('placeholder', I18N[currentLang][key]);
       });
 
-      document.title = `${t('brand_name')} - ${t('brand_subtitle')}`;
-      if (currentUser) applyRoleBadge();
-      renderAll();
+      if (currentUser) {
+        applyRolePermissions();
+      }
+      if (statusChart) updateChart();
     }
 
     function toggleLang() {
       applyLang(currentLang === 'ar' ? 'en' : 'ar');
     }
 
-    function applyRoleBadge() {
-      if (!currentUser) return;
-      const roleKey = currentUser.role === 'owner' ? 'role_owner' : currentUser.role === 'partner' ? 'role_partner' : 'role_operator';
-      document.getElementById('active-user-badge').textContent = `${currentUser.name} • ${t(roleKey)}`;
-    }
-
-    async function hashPassword(str) {
-      try {
-        if (window.crypto && window.crypto.subtle) {
-          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-        }
-      } catch (e) {}
-      if (str === '123456') return '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
-      let h = 0;
-      for (let i = 0; i < str.length; i++) {
-        h = ((h << 5) - h) + str.charCodeAt(i);
-        h |= 0;
-      }
-      return 'fb_' + Math.abs(h).toString(16);
-    }
-
+    // ====== DEFAULT DATA ======
     const DEFAULT_SETTINGS = {
       boxCost: 35,
       noonPct: 30,
@@ -1336,38 +1303,73 @@
       { id: 'u_mahmoud', firstName: 'محمود', lastName: '(المخزن)', name: 'محمود (المخزن)', email: 'mahmoud@haidara.com', passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role: 'operator', status: 'approved', paidTotal: 0 }
     ];
 
-    function ensureDefaultUsers() {
-      if (!Array.isArray(state.users)) state.users = [];
-      DEFAULT_USERS.forEach(def => {
-        const existing = state.users.find(u => (u.email || '').toLowerCase() === def.email.toLowerCase());
-        if (!existing) {
-          state.users.push(JSON.parse(JSON.stringify(def)));
-        } else if (!existing.passwordHash) {
-          existing.passwordHash = def.passwordHash;
-          existing.status = existing.status || 'approved';
-        }
-      });
-    }
-
-    const STATUS_MAP = {
-      arrived: { key: 'status_arrived', cls: 'badge-arrived' },
-      transit: { key: 'status_transit', cls: 'badge-transit' },
-      sold:    { key: 'status_sold', cls: 'badge-sold' }
+    let state = {
+      settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      watches: [],
+      expenses: []
     };
-
-    let state = { settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)), users: JSON.parse(JSON.stringify(DEFAULT_USERS)), watches: [], expenses: [] };
     let currentUser = null;
     let statusChart = null;
     let currentSaleChannel = 'direct';
 
-    function switchAuthTab(tab) {
-      const isLogin = tab === 'login';
-      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-      document.getElementById('register-form').classList.toggle('hidden', isLogin);
-      document.getElementById('auth-tab-login').className = isLogin ? 'nav-btn-active py-2 rounded-lg text-xs transition-all' : 'nav-btn-inactive py-2 rounded-lg text-xs font-semibold transition-all';
-      document.getElementById('auth-tab-register').className = !isLogin ? 'nav-btn-active py-2 rounded-lg text-xs transition-all' : 'nav-btn-inactive py-2 rounded-lg text-xs font-semibold transition-all';
+    // ====== SECURITY & HASHING ======
+    async function hashPassword(str) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      if (str === '123456') return '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return 'fb_' + Math.abs(h).toString(16);
     }
 
+    function ensureDefaultUsers() {
+      if (!Array.isArray(state.users)) state.users = [];
+      DEFAULT_USERS.forEach(def => {
+        const exists = state.users.find(u => (u.email || '').toLowerCase() === def.email.toLowerCase());
+        if (!exists) {
+          state.users.push(JSON.parse(JSON.stringify(def)));
+        } else if (!exists.passwordHash) {
+          exists.passwordHash = def.passwordHash;
+          exists.status = exists.status || 'approved';
+        }
+      });
+    }
+
+    function checkRateLimit() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
+        if (rec.lockUntil && Date.now() < rec.lockUntil) {
+          return { blocked: true, secs: Math.ceil((rec.lockUntil - Date.now()) / 1000) };
+        }
+        return { blocked: false, count: rec.count || 0 };
+      } catch { return { blocked: false, count: 0 }; }
+    }
+
+    function recordFailedAttempt() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
+        rec.count = (rec.count || 0) + 1;
+        if (rec.count >= MAX_ATTEMPTS) {
+          rec.lockUntil = Date.now() + LOCKOUT_MS;
+          rec.count = 0;
+        }
+        localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(rec));
+      } catch {}
+    }
+
+    function clearRateLimit() {
+      localStorage.removeItem(RATE_LIMIT_KEY);
+    }
+
+    // ====== STORAGE & CLOUD SYNC ======
     function setSyncDot(ok) {
       const dot = document.getElementById('sync-status-dot');
       if (dot) dot.style.backgroundColor = ok ? 'var(--positive)' : 'var(--danger)';
@@ -1427,8 +1429,8 @@
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === 'object') {
             state = {
-              settings: parsed.settings || state.settings,
-              users: Array.isArray(parsed.users) ? parsed.users : state.users,
+              settings: parsed.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+              users: Array.isArray(parsed.users) ? parsed.users : [],
               watches: Array.isArray(parsed.watches) ? parsed.watches : [],
               expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
             };
@@ -1439,26 +1441,13 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function checkRateLimit() {
-      const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
-      if (rec.lockUntil && Date.now() < rec.lockUntil) {
-        return { blocked: true, secs: Math.ceil((rec.lockUntil - Date.now()) / 1000) };
-      }
-      return { blocked: false, count: rec.count || 0 };
-    }
-
-    function recordFailedAttempt() {
-      const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
-      rec.count = (rec.count || 0) + 1;
-      if (rec.count >= MAX_ATTEMPTS) {
-        rec.lockUntil = Date.now() + LOCKOUT_MS;
-        rec.count = 0;
-      }
-      localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(rec));
-    }
-
-    function clearRateLimit() {
-      localStorage.removeItem(RATE_LIMIT_KEY);
+    // ====== AUTH ======
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = (isLogin ? 'nav-btn-active' : 'nav-btn-inactive') + ' py-2 rounded-lg text-xs transition-all font-semibold';
+      document.getElementById('auth-tab-register').className = (!isLogin ? 'nav-btn-active' : 'nav-btn-inactive') + ' py-2 rounded-lg text-xs transition-all font-semibold';
     }
 
     async function handleLogin(e) {
@@ -1485,7 +1474,9 @@
       const user = state.users.find(u => (u.email || '').toLowerCase() === email && u.passwordHash === hash);
       if (!user) {
         recordFailedAttempt();
-        errEl.textContent = currentLang === 'ar' ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة!' : 'Invalid email or password!';
+        errEl.textContent = currentLang === 'ar'
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة!'
+          : 'Invalid email or password!';
         errEl.classList.remove('hidden');
         return;
       }
@@ -1493,18 +1484,21 @@
       clearRateLimit();
       if (user.status === 'pending') {
         infoEl.textContent = currentLang === 'ar'
-          ? 'حسابك مسجل بنجاح وبانتظار موافقة المالك للدخول.'
+          ? 'حسابك مسجل وبانتظار موافقة المالك للدخول.'
           : 'Your account is pending owner approval.';
         infoEl.classList.remove('hidden');
         return;
       }
       if (user.status === 'rejected') {
-        errEl.textContent = currentLang === 'ar' ? 'تم رفض طلب انضمامك من قبل المالك.' : 'Your join request was rejected.';
+        errEl.textContent = currentLang === 'ar'
+          ? 'تم رفض طلب انضمامك من قبل المالك.'
+          : 'Your registration request was rejected.';
         errEl.classList.remove('hidden');
         return;
       }
 
       currentUser = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id, expiresAt: Date.now() + SESSION_TTL_MS }));
       document.getElementById('login-password').value = '';
       document.getElementById('login-screen').classList.add('hidden');
       applyRolePermissions();
@@ -1526,10 +1520,11 @@
       const confirmPass = document.getElementById('reg-confirm-password').value;
 
       if (pass !== confirmPass) {
-        errEl.textContent = currentLang === 'ar' ? 'كلمة المرور وتأكيد كلمة المرور غير متطابقتين!' : 'Passwords do not match!';
+        errEl.textContent = currentLang === 'ar' ? 'كلمة المرور وتأكيدها غير متطابقتين!' : 'Passwords do not match!';
         errEl.classList.remove('hidden');
         return;
       }
+      ensureDefaultUsers();
       if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
         errEl.textContent = currentLang === 'ar' ? 'هذا البريد الإلكتروني مسجل بالفعل!' : 'Email already registered!';
         errEl.classList.remove('hidden');
@@ -1539,10 +1534,12 @@
       const passwordHash = await hashPassword(pass);
       state.users.push({
         id: 'u_' + Date.now(),
-        firstName, lastName,
+        firstName,
+        lastName,
         name: `${firstName} ${lastName}`,
-        email, passwordHash, role,
-        requestedRole: role,
+        email,
+        passwordHash,
+        role,
         status: 'pending',
         paidTotal: 0,
         createdAt: Date.now()
@@ -1553,115 +1550,28 @@
       document.getElementById('register-form').reset();
       okEl.textContent = currentLang === 'ar'
         ? 'تم إرسال طلبك بنجاح! يظهر الآن عند المالك للموافقة عليه.'
-        : 'Request submitted! Awaiting owner approval.';
+        : 'Request sent! Waiting for owner approval.';
       okEl.classList.remove('hidden');
-    }
-
-    function approveUser(id, role) {
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      u.status = 'approved';
-      u.role = role;
-      saveData();
-      showToast(currentLang === 'ar' ? `تمت الموافقة على ${u.name}` : `Approved ${u.name}`);
-    }
-
-    function rejectUser(id) {
-      const u = state.users.find(x => x.id === id);
-      if (!u) return;
-      u.status = 'rejected';
-      saveData();
-      showToast(currentLang === 'ar' ? `تم رفض طلب ${u.name}` : `Rejected ${u.name}`, 'info');
-    }
-
-    function renderPendingUsers() {
-      const panel = document.getElementById('pending-users-panel');
-      const list = document.getElementById('pending-users-list');
-      const badge = document.getElementById('pending-count-badge');
-      const navBadgeD = document.getElementById('nav-pending-badge-desktop');
-      const navBadgeM = document.getElementById('nav-pending-badge-mobile');
-      const tabList = document.getElementById('tab-pending-users-list');
-      const tabEmpty = document.getElementById('tab-pending-empty');
-      const tabCount = document.getElementById('tab-pending-count');
-      const approvedBody = document.getElementById('tab-approved-users-body');
-
-      const isOwner = currentUser && currentUser.role === 'owner';
-      const pending = state.users.filter(u => u.status === 'pending');
-
-      [navBadgeD, navBadgeM].forEach(b => {
-        if (!b) return;
-        if (isOwner && pending.length > 0) {
-          b.textContent = pending.length;
-          b.classList.remove('hidden');
-        } else {
-          b.classList.add('hidden');
-        }
-      });
-
-      const buildCard = (u) => {
-        const reqRole = u.requestedRole || u.role || 'operator';
-        const reqLabel = reqRole === 'partner' ? t('role_partner') : t('role_operator');
-        return `
-        <div class="surface-card rounded-xl p-3.5 flex flex-col gap-2.5">
-          <div class="flex justify-between items-start gap-2">
-            <div class="min-w-0">
-              <div class="text-sm font-bold truncate">${u.firstName || ''} ${u.lastName || u.name}</div>
-              <div class="text-xs tabular-nums truncate" style="color: var(--accent);" dir="ltr">${u.email}</div>
-              <div class="text-[11px] font-medium mt-1" style="color: var(--text-secondary);">${t('requested_as')} <strong>${reqLabel}</strong></div>
-            </div>
-            <span class="text-[10px] badge-transit px-2 py-0.5 rounded-full font-bold shrink-0">${t('badge_pending')}</span>
-          </div>
-          <div class="flex items-center gap-2 pt-2" style="border-top: 1px solid var(--border);">
-            <button onclick="approveUser('${u.id}', 'operator')" class="flex-1 badge-arrived text-xs font-bold py-1.5 rounded-lg">${t('btn_accept_op')}</button>
-            <button onclick="approveUser('${u.id}', 'partner')" class="flex-1 badge-info text-xs font-bold py-1.5 rounded-lg">${t('btn_accept_partner')}</button>
-            <button onclick="rejectUser('${u.id}')" class="px-3 badge-danger text-xs font-bold py-1.5 rounded-lg">${t('btn_reject')}</button>
-          </div>
-        </div>`;
-      };
-
-      if (panel && list) {
-        if (!isOwner || pending.length === 0) {
-          panel.classList.add('hidden');
-        } else {
-          panel.classList.remove('hidden');
-          badge.textContent = pending.length;
-          list.innerHTML = pending.map(buildCard).join('');
-        }
-      }
-
-      if (tabList && tabEmpty && tabCount) {
-        tabCount.textContent = pending.length;
-        if (pending.length === 0) {
-          tabList.innerHTML = '';
-          tabEmpty.classList.remove('hidden');
-        } else {
-          tabEmpty.classList.add('hidden');
-          tabList.innerHTML = pending.map(buildCard).join('');
-        }
-      }
-
-      if (approvedBody) {
-        approvedBody.innerHTML = state.users.filter(u => u.status === 'approved').map(u => {
-          const rKey = u.role === 'owner' ? 'role_owner' : u.role === 'partner' ? 'role_partner' : 'role_operator';
-          return `
-          <tr>
-            <td class="px-4 py-3 font-semibold">${u.name}</td>
-            <td class="px-4 py-3 text-xs tabular-nums" style="color: var(--text-secondary);" dir="ltr">${u.email}</td>
-            <td class="px-4 py-3"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-info">${t(rKey)}</span></td>
-            <td class="px-4 py-3 text-center">
-              ${u.role !== 'owner'
-                ? `<button onclick="deleteUserFromSettings('${u.id}')" class="px-2.5 py-1 rounded-lg badge-danger text-xs font-semibold">${t('btn_delete')}</button>`
-                : `<span class="text-xs" style="color: var(--text-muted);">${t('primary_account')}</span>`}
-            </td>
-          </tr>`;
-        }).join('');
-      }
     }
 
     function logout() {
       currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
       document.getElementById('login-screen').classList.remove('hidden');
       switchAuthTab('login');
+    }
+
+    // ====== PERMISSIONS & HELPERS ======
+    function getRoleLabel(role) {
+      if (role === 'owner') return t('role_owner');
+      if (role === 'partner') return t('role_partner');
+      return t('role_operator');
+    }
+
+    function getStatusInfo(status) {
+      if (status === 'transit') return { label: t('status_transit'), cls: 'badge-transit' };
+      if (status === 'sold') return { label: t('status_sold'), cls: 'badge-sold' };
+      return { label: t('status_arrived'), cls: 'badge-arrived' };
     }
 
     function getVisibleWatches() {
@@ -1677,81 +1587,220 @@
 
     function applyRolePermissions() {
       if (!currentUser) return;
-      applyRoleBadge();
+      document.getElementById('active-user-badge').textContent = `${currentUser.name} • ${getRoleLabel(currentUser.role)}`;
       const isOwner = currentUser.role === 'owner';
       const isPartner = currentUser.role === 'partner';
       const isOperator = currentUser.role === 'operator';
+
       document.getElementById('btn-settings-header').classList.toggle('hidden', !isOwner);
       document.getElementById('btn-backup-header').classList.toggle('hidden', !isOwner);
       document.getElementById('btn-add-watch-header').classList.toggle('hidden', isPartner);
-      const addInv = document.getElementById('btn-add-watch-inv');
-      if (addInv) addInv.classList.toggle('hidden', isPartner);
+      document.getElementById('btn-add-watch-inv').classList.toggle('hidden', isPartner);
+      document.getElementById('nav-users-desktop').classList.toggle('hidden', !isOwner);
+      document.getElementById('nav-users-mobile').classList.toggle('hidden', !isOwner);
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const tab = btn.dataset.tab;
-        if (tab === 'users') {
-          btn.classList.toggle('hidden', !isOwner);
-        } else {
-          btn.classList.toggle('hidden', isOperator && (tab === 'dashboard' || tab === 'accounts'));
+        if (tab === 'dashboard' || tab === 'accounts') {
+          btn.classList.toggle('hidden', isOperator);
         }
       });
-      const opMini = document.getElementById('operator-mini-dashboard');
-      if (opMini) opMini.classList.toggle('hidden', !isOperator);
+
+      document.getElementById('operator-mini-dashboard').classList.toggle('hidden', !isOperator);
       document.querySelectorAll('.price-col').forEach(col => col.classList.toggle('hidden', isOperator));
-      if (isOperator) switchTab('inventory'); else switchTab('dashboard');
+
+      // Populate partner filter for owner
+      const pf = document.getElementById('filter-partner');
+      if (pf) {
+        pf.classList.toggle('hidden', !isOwner);
+        if (isOwner) {
+          const partners = state.users.filter(u => u.role !== 'operator' && u.status === 'approved');
+          pf.innerHTML = `<option value="all">${t('filter_all_partners')}</option>` + partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+      }
+
+      if (isOperator) switchTab('inventory');
+      else switchTab('dashboard');
       renderAll();
     }
 
-    function formatMoney(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
 
     function showToast(msg, type = 'success') {
       const container = document.getElementById('toast-container');
-      const cls = type === 'success' ? 'badge-arrived' : type === 'error' ? 'badge-danger' : 'badge-info';
+      const cls = type === 'success' ? 'badge-arrived' : type === 'error' ? 'badge-danger' : 'badge-transit';
       const el = document.createElement('div');
-      el.className = `pointer-events-auto rounded-lg px-4 py-2.5 text-xs font-semibold ${cls}`;
+      el.className = `pointer-events-auto rounded-lg px-4 py-3 text-xs font-semibold shadow-sm ${cls}`;
       el.textContent = msg;
       container.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
+      setTimeout(() => el.remove(), 3000);
     }
 
     function switchTab(tab) {
-      ['dashboard', 'inventory', 'accounts', 'users'].forEach(t => {
-        const el = document.getElementById(`tab-${t}`);
-        if (el) el.classList.toggle('hidden', t !== tab);
+      ['dashboard', 'inventory', 'accounts', 'users'].forEach(id => {
+        const sec = document.getElementById(`tab-${id}`);
+        if (sec) sec.classList.toggle('hidden', id !== tab);
       });
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        const isActive = btn.dataset.tab === tab;
-        btn.classList.toggle('nav-btn-active', isActive);
-        btn.classList.toggle('nav-btn-inactive', !isActive);
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('nav-btn-active', active);
+        btn.classList.toggle('nav-btn-inactive', !active);
       });
       if (tab === 'dashboard') updateChart();
-      if (tab === 'users') renderPendingUsers();
     }
 
+    // ====== RENDERING ======
     function renderAll() {
       renderPendingUsers();
+      renderUsersTab();
       renderDashboard();
       renderInventory();
       renderAccounts();
-      if (window.lucide) lucide.createIcons();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    function approveUser(id, role) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.status = 'approved';
+      if (role) u.role = role;
+      saveData();
+      showToast(currentLang === 'ar' ? `تمت الموافقة على ${u.name}` : `Approved ${u.name}`);
+    }
+
+    function rejectUser(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.status = 'rejected';
+      saveData();
+      showToast(currentLang === 'ar' ? `تم رفض طلب ${u.name}` : `Rejected ${u.name}`, 'info');
+    }
+
+    function deleteUser(id) {
+      state.users = state.users.filter(x => x.id !== id);
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حذف المستخدم' : 'User deleted', 'info');
+    }
+
+    function renderPendingUsers() {
+      const isOwner = currentUser && currentUser.role === 'owner';
+      const pending = state.users.filter(u => u.status === 'pending');
+
+      const dBadge = document.getElementById('nav-pending-badge-desktop');
+      const mBadge = document.getElementById('nav-pending-badge-mobile');
+      [dBadge, mBadge].forEach(b => {
+        if (!b) return;
+        b.textContent = pending.length;
+        b.classList.toggle('hidden', !isOwner || pending.length === 0);
+      });
+
+      const panel = document.getElementById('pending-users-panel');
+      const list = document.getElementById('pending-users-list');
+      const badge = document.getElementById('pending-count-badge');
+      if (!panel || !list) return;
+
+      if (!isOwner || pending.length === 0) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      badge.textContent = pending.length;
+      list.innerHTML = pending.map(u => `
+        <div class="surface-card rounded-lg p-3.5 flex flex-col gap-2">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <div class="text-sm font-bold">${u.firstName || ''} ${u.lastName || u.name}</div>
+              <div class="text-xs tabular-nums" style="color: var(--text-muted);" dir="ltr">${u.email}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold badge-info">${getRoleLabel(u.role)}</span>
+          </div>
+          <div class="flex items-center gap-2 pt-2" style="border-top: 1px solid var(--border);">
+            <button onclick="approveUser('${u.id}', '${u.role || 'operator'}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-arrived">${currentLang === 'ar' ? 'قبول' : 'Approve'}</button>
+            <button onclick="rejectUser('${u.id}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-danger">${currentLang === 'ar' ? 'رفض' : 'Reject'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderUsersTab() {
+      const pending = state.users.filter(u => u.status === 'pending');
+      const approved = state.users.filter(u => u.status === 'approved');
+      const pCount = document.getElementById('tab-pending-count');
+      const pList = document.getElementById('tab-pending-users-list');
+      const pEmpty = document.getElementById('tab-pending-empty');
+      if (pCount) pCount.textContent = pending.length;
+      if (pList && pEmpty) {
+        if (pending.length === 0) {
+          pList.innerHTML = '';
+          pEmpty.classList.remove('hidden');
+        } else {
+          pEmpty.classList.add('hidden');
+          pList.innerHTML = pending.map(u => `
+            <div class="surface-elevated rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="text-sm font-bold">${u.firstName || ''} ${u.lastName || u.name}</div>
+                  <div class="text-xs" style="color: var(--text-muted);" dir="ltr">${u.email}</div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold badge-info">${getRoleLabel(u.role)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="approveUser('${u.id}', '${u.role || 'operator'}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-arrived">${currentLang === 'ar' ? 'قبول الطلب' : 'Approve'}</button>
+                <button onclick="rejectUser('${u.id}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-danger">${currentLang === 'ar' ? 'رفض' : 'Reject'}</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      const tbody = document.getElementById('tab-approved-users-body');
+      if (tbody) {
+        tbody.innerHTML = approved.map(u => `
+          <tr>
+            <td class="px-4 py-3 font-semibold">${u.name || `${u.firstName || ''} ${u.lastName || ''}`}</td>
+            <td class="px-4 py-3 text-xs" dir="ltr" style="color: var(--text-secondary);">${u.email}</td>
+            <td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full badge-info">${getRoleLabel(u.role)}</span></td>
+            <td class="px-4 py-3 text-center">
+              ${u.role !== 'owner'
+                ? `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-danger">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>`
+                : `<span class="text-xs" style="color: var(--text-muted);">${currentLang === 'ar' ? 'حساب أساسي' : 'Primary'}</span>`}
+            </td>
+          </tr>
+        `).join('');
+      }
     }
 
     function calculateMetrics() {
       const visible = getVisibleWatches();
-      let arrived = 0, transit = 0, sold = 0, mohsenCount = 0, mohsenCost = 0, mahmoudCount = 0, mahmoudCost = 0;
+      let arrived = 0, transit = 0, sold = 0;
+      let mohsenCount = 0, mohsenCost = 0, mahmoudCount = 0, mahmoudCost = 0;
       let totalCapital = 0, totalRevenue = 0, soldCostTotal = 0, totalSaleFees = 0;
       visible.forEach(w => {
         const unitCost = Number(w.cost || 0) + Number(w.packaging || 0);
         totalCapital += unitCost;
         if (w.status === 'arrived') arrived++;
         else if (w.status === 'transit') transit++;
-        else if (w.status === 'sold') { sold++; totalRevenue += Number(w.salePrice || 0); soldCostTotal += unitCost; totalSaleFees += Number(w.saleFee || 0); }
+        else if (w.status === 'sold') {
+          sold++;
+          totalRevenue += Number(w.salePrice || 0);
+          soldCostTotal += unitCost;
+          totalSaleFees += Number(w.saleFee || 0);
+        }
         if (w.status !== 'sold') {
-          if (w.warehouse === 'مخزن محمود') { mahmoudCount++; mahmoudCost += unitCost; } else { mohsenCount++; mohsenCost += unitCost; }
+          if (w.warehouse === 'مخزن محمود') { mahmoudCount++; mahmoudCost += unitCost; }
+          else { mohsenCount++; mohsenCost += unitCost; }
         }
       });
       const isPartner = currentUser && currentUser.role === 'partner';
       const externalExpenses = isPartner ? 0 : state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
-      return { total: visible.length, arrived, transit, sold, mohsenCount, mohsenCost, mahmoudCount, mahmoudCost, totalCapital, totalRevenue, totalSaleFees, externalExpenses, netProfit: totalRevenue - soldCostTotal - totalSaleFees - externalExpenses };
+      return {
+        total: visible.length, arrived, transit, sold,
+        mohsenCount, mohsenCost, mahmoudCount, mahmoudCost,
+        totalCapital, totalRevenue, totalSaleFees, externalExpenses,
+        netProfit: totalRevenue - soldCostTotal - totalSaleFees - externalExpenses
+      };
     }
 
     function renderDashboard() {
@@ -1762,33 +1811,32 @@
         ? `وصلت: ${m.arrived} | في الطريق: ${m.transit} | مباعة: ${m.sold}`
         : `Arrived: ${m.arrived} | Transit: ${m.transit} | Sold: ${m.sold}`;
       document.getElementById('kpi-mohsen').textContent = m.mohsenCount;
-      document.getElementById('kpi-mohsen-cost').textContent = `${t('col_cost')}: ${formatMoney(m.mohsenCost)} ${cur}`;
+      document.getElementById('kpi-mohsen-cost').textContent = `${currentLang === 'ar' ? 'تكلفة' : 'Cost'}: ${formatMoney(m.mohsenCost)} ${cur}`;
       document.getElementById('kpi-mahmoud').textContent = m.mahmoudCount;
-      document.getElementById('kpi-mahmoud-cost').textContent = `${t('col_cost')}: ${formatMoney(m.mahmoudCost)} ${cur}`;
+      document.getElementById('kpi-mahmoud-cost').textContent = `${currentLang === 'ar' ? 'تكلفة' : 'Cost'}: ${formatMoney(m.mahmoudCost)} ${cur}`;
       document.getElementById('kpi-sold').textContent = m.sold;
-      document.getElementById('kpi-transit-sub').textContent = currentLang === 'ar'
-        ? `في الطريق: ${m.transit} قطعة`
-        : `In transit: ${m.transit} pcs`;
+      document.getElementById('kpi-transit-sub').textContent = `${currentLang === 'ar' ? 'في الطريق' : 'In Transit'}: ${m.transit}`;
       document.getElementById('kpi-capital').textContent = formatMoney(m.totalCapital);
       document.getElementById('kpi-revenue').textContent = formatMoney(m.totalRevenue);
       document.getElementById('kpi-net-profit').textContent = formatMoney(m.netProfit);
 
       const recentBody = document.getElementById('recent-watches-body');
+      const recent = getVisibleWatches().slice().reverse().slice(0, 6);
       if (recentBody) {
-        const recent = getVisibleWatches().slice(-5).reverse();
-        recentBody.innerHTML = recent.map(w => {
-          const st = STATUS_MAP[w.status] || STATUS_MAP.arrived;
-          const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+        recentBody.innerHTML = recent.length ? recent.map(w => {
+          const st = getStatusInfo(w.status);
+          const unitCost = Number(w.cost || 0) + Number(w.packaging || 0);
           const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
-          return `<tr>
-            <td class="px-4 py-2.5 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
-            <td class="px-4 py-2.5 font-medium">${w.model}</td>
-            <td class="px-4 py-2.5 tabular-nums" style="color: var(--text-secondary);">${formatMoney(totalCost)}</td>
-            <td class="px-4 py-2.5 font-semibold tabular-nums" style="color: var(--positive);">${formatMoney(sell)}</td>
-            <td class="px-4 py-2.5 text-xs" style="color: var(--text-secondary);">${w.warehouse === 'مخزن محمود' ? t('warehouse_mahmoud') : t('warehouse_mohsen')}</td>
-            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${t(st.key)}</span></td>
-          </tr>`;
-        }).join('');
+          return `
+            <tr>
+              <td class="px-4 py-2.5 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
+              <td class="px-4 py-2.5 font-medium">${w.model}</td>
+              <td class="px-4 py-2.5 tabular-nums">${formatMoney(unitCost)}</td>
+              <td class="px-4 py-2.5 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(sell)}</td>
+              <td class="px-4 py-2.5 text-xs" style="color: var(--text-secondary);">${w.warehouse || 'مخزن محسن'}</td>
+              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span></td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-xs" style="color: var(--text-muted);">${t('inventory_empty')}</td></tr>`;
       }
       updateChart(m);
     }
@@ -1797,12 +1845,7 @@
       const ctx = document.getElementById('statusChart');
       if (!ctx) return;
       const styles = getComputedStyle(document.documentElement);
-      const cPos = styles.getPropertyValue('--positive').trim();
-      const cInfo = styles.getPropertyValue('--info').trim();
-      const cSold = styles.getPropertyValue('--sold').trim();
-      const cBorder = styles.getPropertyValue('--border').trim();
-      const cText = styles.getPropertyValue('--text-secondary').trim();
-
+      const legendColor = styles.getPropertyValue('--text-secondary').trim() || '#4B5563';
       const data = [m.mohsenCount, m.mahmoudCount, m.sold];
       const hasData = data.some(v => v > 0);
       if (statusChart) statusChart.destroy();
@@ -1812,19 +1855,16 @@
           labels: [t('warehouse_mohsen'), t('warehouse_mahmoud'), t('status_sold')],
           datasets: [{
             data: hasData ? data : [1],
-            backgroundColor: hasData ? [cPos, cInfo, cSold] : [cBorder],
+            backgroundColor: hasData ? ['#15803D', '#0E6B7B', '#6D28D9'] : [styles.getPropertyValue('--border').trim() || '#DCE1E8'],
             borderWidth: 0
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '70%',
+          cutout: '68%',
           plugins: {
-            legend: {
-              position: 'bottom',
-              labels: { color: cText, font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 } }
-            }
+            legend: { position: 'bottom', labels: { color: legendColor, font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 } } }
           }
         }
       });
@@ -1832,8 +1872,9 @@
 
     function renderInventory() {
       const isOperator = currentUser && currentUser.role === 'operator';
-      const cur = t('currency');
+      const isPartner = currentUser && currentUser.role === 'partner';
       const visibleAll = getVisibleWatches();
+
       if (isOperator) {
         document.getElementById('op-total').textContent = visibleAll.length;
         document.getElementById('op-arrived').textContent = visibleAll.filter(w => w.status === 'arrived').length;
@@ -1844,15 +1885,19 @@
       const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
       const stFilter = document.getElementById('filter-status').value;
       const whFilter = document.getElementById('filter-warehouse').value;
+      const pf = document.getElementById('filter-partner');
+      const partnerFilter = pf ? pf.value : 'all';
       const timeFilter = document.getElementById('filter-time').value;
       const sortFilter = document.getElementById('filter-price').value;
 
+      const now = Date.now();
       let filtered = visibleAll.filter(w => {
-        if (query && !(w.code || '').toLowerCase().includes(query) && !(w.model || '').toLowerCase().includes(query) && !(w.shipment || '').toLowerCase().includes(query)) return false;
+        if (query && !`${w.code} ${w.model} ${w.shipment || ''}`.toLowerCase().includes(query)) return false;
         if (stFilter !== 'all' && w.status !== stFilter) return false;
         if (whFilter !== 'all' && (w.warehouse || 'مخزن محسن') !== whFilter) return false;
+        if (partnerFilter !== 'all' && w.partnerId !== partnerFilter) return false;
         if (timeFilter !== 'all' && w.createdAt) {
-          const diff = Date.now() - w.createdAt;
+          const diff = now - Number(w.createdAt);
           if (timeFilter === 'today' && diff > 86400000) return false;
           if (timeFilter === 'week' && diff > 7 * 86400000) return false;
           if (timeFilter === 'month' && diff > 30 * 86400000) return false;
@@ -1867,22 +1912,38 @@
 
       const tbody = document.getElementById('inventory-table-body');
       const emptyEl = document.getElementById('inventory-empty');
-      if (filtered.length === 0) { tbody.innerHTML = ''; emptyEl.classList.remove('hidden'); return; }
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
       emptyEl.classList.add('hidden');
+      const cur = t('currency');
 
       tbody.innerHTML = filtered.map(w => {
-        const st = STATUS_MAP[w.status] || STATUS_MAP.arrived;
+        const st = getStatusInfo(w.status);
         const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
         const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
-        return `<tr>
-          <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
-          <td class="px-4 py-3 font-medium">${w.model}</td>
-          <td class="px-4 py-3 text-xs tabular-nums" style="color: var(--text-muted);">${w.shipment || '-'}</td>
-          ${!isOperator ? `<td class="px-4 py-3 font-medium tabular-nums" style="color: var(--text-secondary);">${formatMoney(totalCost)} ${cur}</td><td class="px-4 py-3 font-semibold tabular-nums" style="color: var(--positive);">${formatMoney(sell)} ${cur}</td><td class="px-4 py-3 font-semibold tabular-nums" style="color: var(--accent);">${formatMoney(sell - totalCost)} ${cur}</td>` : ''}
-          <td class="px-4 py-3 text-xs" style="color: var(--text-secondary);">${w.warehouse === 'مخزن محمود' ? t('warehouse_mahmoud') : t('warehouse_mohsen')}</td>
-          <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${t(st.key)}</span></td>
-          <td class="px-4 py-3 text-center"><button onclick="openSellModal('${w.id}')" class="px-2.5 py-1 rounded-lg badge-sold text-xs font-semibold">${t('btn_sell')}</button></td>
-        </tr>`;
+        return `
+          <tr>
+            <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
+            <td class="px-4 py-3 font-medium">${w.model}</td>
+            <td class="px-4 py-3 text-xs" style="color: var(--text-muted);">${w.shipment || '-'}</td>
+            ${!isOperator ? `
+              <td class="px-4 py-3 tabular-nums font-semibold">${formatMoney(totalCost)} ${cur}</td>
+              <td class="px-4 py-3 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(sell)} ${cur}</td>
+              <td class="px-4 py-3 tabular-nums font-semibold" style="color: var(--accent);">${formatMoney(sell - totalCost)} ${cur}</td>
+            ` : ''}
+            <td class="px-4 py-3 text-xs" style="color: var(--text-secondary);">${w.warehouse || 'مخزن محسن'}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span></td>
+            <td class="px-4 py-3 text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                ${!isPartner && w.status !== 'sold' ? `<button onclick="openSellModal('${w.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-sold">${currentLang === 'ar' ? 'بيع' : 'Sell'}</button>` : ''}
+                ${!isPartner ? `<button onclick="openWatchModal('${w.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-secondary">${currentLang === 'ar' ? 'تعديل' : 'Edit'}</button>` : ''}
+                ${currentUser && currentUser.role === 'owner' ? `<button onclick="deleteWatch('${w.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-danger">${currentLang === 'ar' ? 'حذف' : 'Del'}</button>` : ''}
+              </div>
+            </td>
+          </tr>`;
       }).join('');
     }
 
@@ -1894,60 +1955,117 @@
       document.getElementById('acc-expenses').textContent = formatMoney(m.externalExpenses + m.totalSaleFees);
       document.getElementById('acc-net-profit').textContent = formatMoney(m.netProfit);
 
-      const salesBody = document.getElementById('sales-ledger-body');
-      const salesEmpty = document.getElementById('sales-empty');
-      if (salesBody && salesEmpty) {
-        const soldItems = getVisibleWatches().filter(w => w.status === 'sold');
-        if (soldItems.length === 0) {
-          salesBody.innerHTML = '';
-          salesEmpty.classList.remove('hidden');
-        } else {
-          salesEmpty.classList.add('hidden');
-          salesBody.innerHTML = soldItems.map(w => {
-            const cost = Number(w.cost || 0) + Number(w.packaging || 0);
-            const sp = Number(w.salePrice || 0);
-            const fee = Number(w.saleFee || 0);
-            const net = sp - cost - fee;
-            return `<tr>
+      const soldItems = getVisibleWatches().filter(w => w.status === 'sold');
+      const sBody = document.getElementById('sales-ledger-body');
+      const sEmpty = document.getElementById('sales-empty');
+      if (soldItems.length === 0) {
+        sBody.innerHTML = '';
+        sEmpty.classList.remove('hidden');
+      } else {
+        sEmpty.classList.add('hidden');
+        sBody.innerHTML = soldItems.map(w => {
+          const cost = Number(w.cost || 0) + Number(w.packaging || 0);
+          const price = Number(w.salePrice || 0);
+          const fee = Number(w.saleFee || 0);
+          const profit = price - cost - fee;
+          return `
+            <tr>
               <td class="px-4 py-2.5 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
               <td class="px-4 py-2.5 font-medium">${w.model}</td>
               <td class="px-4 py-2.5 tabular-nums">${formatMoney(cost)}</td>
-              <td class="px-4 py-2.5 font-semibold tabular-nums" style="color: var(--positive);">${formatMoney(sp)}</td>
+              <td class="px-4 py-2.5 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(price)}</td>
               <td class="px-4 py-2.5 tabular-nums" style="color: var(--danger);">${formatMoney(fee)}</td>
-              <td class="px-4 py-2.5 font-bold tabular-nums" style="color: var(--accent);">${formatMoney(net)} ${cur}</td>
+              <td class="px-4 py-2.5 tabular-nums font-bold" style="color: var(--accent);">${formatMoney(profit)} ${cur}</td>
             </tr>`;
-          }).join('');
-        }
+        }).join('');
       }
 
       const expList = document.getElementById('expenses-list');
       const expEmpty = document.getElementById('expenses-empty');
-      if (expList && expEmpty) {
-        if (state.expenses.length === 0) {
-          expList.innerHTML = '';
-          expEmpty.classList.remove('hidden');
-        } else {
-          expEmpty.classList.add('hidden');
-          expList.innerHTML = state.expenses.map(ex => `
-            <div class="surface-elevated rounded-lg px-3 py-2 flex items-center justify-between text-xs">
-              <span class="font-medium">${ex.title}</span>
-              <span class="font-bold tabular-nums" style="color: var(--danger);">${formatMoney(ex.amount)} ${cur}</span>
+      if (state.expenses.length === 0) {
+        expList.innerHTML = '';
+        expEmpty.classList.remove('hidden');
+      } else {
+        expEmpty.classList.add('hidden');
+        expList.innerHTML = state.expenses.slice().reverse().map(ex => `
+          <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold">${ex.title}</div>
+              <div class="text-[11px] font-bold tabular-nums" style="color: var(--danger);">${formatMoney(ex.amount)} ${cur}</div>
             </div>
-          `).join('');
-        }
+            ${currentUser && currentUser.role === 'owner'
+              ? `<button onclick="deleteExpense('${ex.id}')" class="text-xs px-2 py-1 rounded-lg badge-danger"><i class="fa-solid fa-trash"></i></button>`
+              : ''}
+          </div>
+        `).join('');
       }
     }
 
-    function openWatchModal() {
-      document.getElementById('watch-model').innerHTML = state.settings.catalog.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
-      document.getElementById('watch-partner').innerHTML = state.users.filter(u => u.role !== 'operator' && u.status === 'approved').map(u => `<option value="${u.id}">${u.name}</option>`).join('');
-      document.getElementById('watch-box-cost-badge').textContent = `+${state.settings.boxCost || 35} ${t('currency')}`;
-      document.getElementById('watch-modal').classList.remove('hidden');
-      document.getElementById('watch-modal').classList.add('flex');
-      onModelChange();
+    // ====== SMART AUTO-INCREMENT PRODUCT CODE ======
+    function generateWatchCode() {
+      const modelName = document.getElementById('watch-model').value;
+      const cat = state.settings.catalog.find(m => m.name === modelName);
+      const prefix = (cat && cat.prefix ? cat.prefix : 'PRD').toUpperCase();
+      const sameModel = state.watches.filter(w => w.model === modelName && w.code);
+
+      if (sameModel.length > 0) {
+        let bestPrefix = prefix + '-';
+        let maxNum = 1000;
+        sameModel.forEach(w => {
+          const match = String(w.code).trim().match(/^(.*?)(\d+)$/);
+          if (match) {
+            const num = parseInt(match[2], 10);
+            if (num >= maxNum) {
+              maxNum = num;
+              bestPrefix = match[1];
+            }
+          }
+        });
+        document.getElementById('watch-code').value = `${bestPrefix}${maxNum + 1}`;
+      } else {
+        document.getElementById('watch-code').value = `${prefix}-1001`;
+      }
     }
 
-    function closeWatchModal() { document.getElementById('watch-modal').classList.add('hidden'); }
+    function openWatchModal(id = '') {
+      const modelSel = document.getElementById('watch-model');
+      modelSel.innerHTML = state.settings.catalog.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      const partnerSel = document.getElementById('watch-partner');
+      partnerSel.innerHTML = state.users.filter(u => u.role !== 'operator' && u.status === 'approved').map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+      document.getElementById('watch-box-cost-badge').textContent = `+${state.settings.boxCost || 35} ${t('currency')}`;
+
+      document.getElementById('watch-id').value = id;
+      if (id) {
+        const w = state.watches.find(x => x.id === id);
+        if (!w) return;
+        document.getElementById('watch-modal-title').textContent = t('modal_edit_product');
+        document.getElementById('watch-code').value = w.code || '';
+        document.getElementById('watch-model').value = w.model || '';
+        document.getElementById('watch-shipment').value = w.shipment || '';
+        document.getElementById('watch-cost').value = w.cost || 0;
+        document.getElementById('watch-sell-price').value = w.sellPrice || 0;
+        document.getElementById('watch-has-box').checked = Number(w.packaging || 0) > 0;
+        document.getElementById('watch-status').value = w.status || 'arrived';
+        document.getElementById('watch-warehouse').value = w.warehouse || 'مخزن محسن';
+        if (w.partnerId) document.getElementById('watch-partner').value = w.partnerId;
+        document.getElementById('watch-notes').value = w.notes || '';
+      } else {
+        document.getElementById('watch-modal-title').textContent = t('modal_add_product');
+        document.getElementById('watch-shipment').value = '';
+        document.getElementById('watch-has-box').checked = false;
+        document.getElementById('watch-status').value = 'arrived';
+        document.getElementById('watch-warehouse').value = (currentUser && currentUser.role === 'operator') ? 'مخزن محمود' : 'مخزن محسن';
+        document.getElementById('watch-notes').value = '';
+        onModelChange();
+      }
+      document.getElementById('watch-modal').classList.remove('hidden');
+      document.getElementById('watch-modal').classList.add('flex');
+    }
+
+    function closeWatchModal() {
+      document.getElementById('watch-modal').classList.add('hidden');
+      document.getElementById('watch-modal').classList.remove('flex');
+    }
 
     function onModelChange() {
       const item = state.settings.catalog.find(m => m.name === document.getElementById('watch-model').value);
@@ -1955,234 +2073,284 @@
         document.getElementById('watch-cost').value = item.buyPrice;
         document.getElementById('watch-sell-price').value = item.sellPrice;
       }
-      generateWatchCode();
-    }
-
-    function generateWatchCode() {
-      const modelName = document.getElementById('watch-model').value;
-      const item = state.settings.catalog.find(m => m.name === modelName);
-      const prefix = (item && item.prefix) ? item.prefix.toUpperCase() : 'PR';
-      const sameModel = state.watches.filter(w => w.model === modelName && w.code);
-      if (sameModel.length > 0) {
-        let maxNum = 0, lastBase = `${prefix}-`, padLen = 0;
-        sameModel.forEach(w => {
-          const match = String(w.code).match(/^(.*?)(\d+)$/);
-          if (match) {
-            const num = parseInt(match[2], 10);
-            if (num >= maxNum) { maxNum = num; lastBase = match[1]; padLen = match[2].length; }
-          }
-        });
-        document.getElementById('watch-code').value = `${lastBase}${String(maxNum + 1).padStart(padLen || 1, '0')}`;
-      } else {
-        document.getElementById('watch-code').value = `${prefix}-1001`;
+      if (!document.getElementById('watch-id').value) {
+        generateWatchCode();
       }
     }
 
     function saveWatch(e) {
       e.preventDefault();
-      state.watches.push({
-        id: 'w_' + Date.now(),
+      const id = document.getElementById('watch-id').value;
+      const data = {
+        id: id || 'w_' + Date.now(),
         code: document.getElementById('watch-code').value.trim().toUpperCase(),
         model: document.getElementById('watch-model').value,
         shipment: document.getElementById('watch-shipment').value.trim(),
-        cost: Number(document.getElementById('watch-cost').value),
-        sellPrice: Number(document.getElementById('watch-sell-price').value),
+        cost: Number(document.getElementById('watch-cost').value || 0),
+        sellPrice: Number(document.getElementById('watch-sell-price').value || 0),
         packaging: document.getElementById('watch-has-box').checked ? Number(state.settings.boxCost || 35) : 0,
         status: document.getElementById('watch-status').value,
         warehouse: document.getElementById('watch-warehouse').value,
         partnerId: document.getElementById('watch-partner').value,
-        notes: (document.getElementById('watch-notes').value || '').trim(),
+        notes: document.getElementById('watch-notes').value.trim(),
         createdAt: Date.now()
-      });
-      closeWatchModal(); saveData();
-      showToast(currentLang === 'ar' ? 'تمت إضافة المنتج وحفظه' : 'Product added & saved');
+      };
+      if (id) {
+        const idx = state.watches.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          data.createdAt = state.watches[idx].createdAt || data.createdAt;
+          state.watches[idx] = { ...state.watches[idx], ...data };
+        }
+      } else {
+        state.watches.push(data);
+      }
+      closeWatchModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حفظ المنتج بنجاح' : 'Product saved successfully');
     }
 
+    function deleteWatch(id) {
+      state.watches = state.watches.filter(x => x.id !== id);
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حذف المنتج' : 'Product deleted', 'info');
+    }
+
+    // ====== SELL MODAL ======
     function openSellModal(id) {
       const w = state.watches.find(x => x.id === id);
       if (!w) return;
       document.getElementById('sell-watch-id').value = id;
       document.getElementById('sell-watch-code').textContent = w.code;
-      document.getElementById('sell-watch-cost').textContent = `${Number(w.cost) + Number(w.packaging || 0)} ${t('currency')}`;
+      document.getElementById('sell-watch-cost').textContent = `${formatMoney(Number(w.cost || 0) + Number(w.packaging || 0))} ${t('currency')}`;
       document.getElementById('sell-price').value = w.sellPrice || '';
       document.getElementById('noon-pct-label').textContent = state.settings.noonPct || 30;
+      setSaleChannel('direct');
       document.getElementById('sell-modal').classList.remove('hidden');
       document.getElementById('sell-modal').classList.add('flex');
-      setSaleChannel('direct');
     }
-    function closeSellModal() { document.getElementById('sell-modal').classList.add('hidden'); }
+
+    function closeSellModal() {
+      document.getElementById('sell-modal').classList.add('hidden');
+      document.getElementById('sell-modal').classList.remove('flex');
+    }
+
     function setSaleChannel(ch) {
       currentSaleChannel = ch;
-      const dBtn = document.getElementById('channel-direct-btn');
-      const nBtn = document.getElementById('channel-noon-btn');
-      if (dBtn && nBtn) {
-        dBtn.className = ch === 'direct' ? 'py-2 rounded-lg text-xs font-bold badge-arrived' : 'py-2 rounded-lg text-xs font-bold btn-secondary';
-        nBtn.className = ch === 'noon' ? 'py-2 rounded-lg text-xs font-bold badge-transit' : 'py-2 rounded-lg text-xs font-bold btn-secondary';
+      const directBtn = document.getElementById('channel-direct-btn');
+      const noonBtn = document.getElementById('channel-noon-btn');
+      if (ch === 'direct') {
+        directBtn.className = 'py-2 rounded-lg text-xs font-bold badge-arrived';
+        noonBtn.className = 'py-2 rounded-lg text-xs font-bold btn-secondary';
+        document.getElementById('sell-fee').value = 0;
+      } else {
+        noonBtn.className = 'py-2 rounded-lg text-xs font-bold badge-transit';
+        directBtn.className = 'py-2 rounded-lg text-xs font-bold btn-secondary';
+        const p = Number(document.getElementById('sell-price').value || 0);
+        document.getElementById('sell-fee').value = Math.round(p * (Number(state.settings.noonPct || 30) / 100));
       }
-      updateSalePreview(true);
+      updateSalePreview(false);
     }
-    function updateSalePreview(recalcFee = false) {
+
+    function updateSalePreview(recalcFee) {
       const w = state.watches.find(x => x.id === document.getElementById('sell-watch-id').value);
       if (!w) return;
       const p = Number(document.getElementById('sell-price').value || 0);
       if (recalcFee && currentSaleChannel === 'noon') {
         document.getElementById('sell-fee').value = Math.round(p * (Number(state.settings.noonPct || 30) / 100));
-      } else if (recalcFee && currentSaleChannel === 'direct') {
-        document.getElementById('sell-fee').value = 0;
       }
       const fee = Number(document.getElementById('sell-fee').value || 0);
-      document.getElementById('sell-profit-preview').textContent = `${formatMoney(p - (Number(w.cost) + Number(w.packaging || 0)) - fee)} ${t('currency')}`;
+      const profit = p - (Number(w.cost || 0) + Number(w.packaging || 0)) - fee;
+      document.getElementById('sell-profit-preview').textContent = `${formatMoney(profit)} ${t('currency')}`;
     }
+
     function confirmSale(e) {
       e.preventDefault();
       const w = state.watches.find(x => x.id === document.getElementById('sell-watch-id').value);
       if (!w) return;
       w.status = 'sold';
-      w.salePrice = Number(document.getElementById('sell-price').value);
-      w.saleFee = Number(document.getElementById('sell-fee').value);
-      closeSellModal(); saveData();
-      showToast(currentLang === 'ar' ? 'تم تسجيل البيع ومزامنته' : 'Sale recorded & synced');
+      w.salePrice = Number(document.getElementById('sell-price').value || 0);
+      w.saleFee = Number(document.getElementById('sell-fee').value || 0);
+      w.saleChannel = currentSaleChannel;
+      w.soldAt = Date.now();
+      closeSellModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم تسجيل البيع بنجاح' : 'Sale recorded successfully');
     }
 
-    function openExpenseModal() { document.getElementById('expense-modal').classList.remove('hidden'); document.getElementById('expense-modal').classList.add('flex'); }
-    function closeExpenseModal() { document.getElementById('expense-modal').classList.add('hidden'); }
+    // ====== EXPENSES ======
+    function openExpenseModal() {
+      document.getElementById('expense-title').value = '';
+      document.getElementById('expense-amount').value = '';
+      document.getElementById('expense-modal').classList.remove('hidden');
+      document.getElementById('expense-modal').classList.add('flex');
+    }
+    function closeExpenseModal() {
+      document.getElementById('expense-modal').classList.add('hidden');
+      document.getElementById('expense-modal').classList.remove('flex');
+    }
     function saveExpense(e) {
       e.preventDefault();
-      state.expenses.push({ id: 'exp_' + Date.now(), title: document.getElementById('expense-title').value, amount: Number(document.getElementById('expense-amount').value), createdAt: Date.now() });
-      closeExpenseModal(); saveData();
+      state.expenses.push({
+        id: 'exp_' + Date.now(),
+        title: document.getElementById('expense-title').value.trim(),
+        amount: Number(document.getElementById('expense-amount').value || 0),
+        createdAt: Date.now()
+      });
+      closeExpenseModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حفظ المصروف' : 'Expense saved');
+    }
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveData();
     }
 
-    function openBackupModal() { document.getElementById('backup-modal').classList.remove('hidden'); document.getElementById('backup-modal').classList.add('flex'); }
-    function closeBackupModal() { document.getElementById('backup-modal').classList.add('hidden'); }
+    // ====== BACKUP ======
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+      document.getElementById('backup-modal').classList.add('flex');
+    }
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+      document.getElementById('backup-modal').classList.remove('flex');
+    }
     function exportJSON() {
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
-      a.download = 'haidara-backup.json'; a.click();
+      a.download = 'haidara-backup.json';
+      a.click();
     }
     function exportCSV() {
-      const rows = [['Code','Model','Buy','Sell','Warehouse'], ...state.watches.map(w => [w.code, w.model, w.cost, w.sellPrice, w.warehouse])];
+      const rows = [['Code', 'Model', 'Buy Price', 'Sell Price', 'Warehouse', 'Status'], ...state.watches.map(w => [w.code, w.model, w.cost, w.sellPrice, w.warehouse, w.status])];
       const a = document.createElement('a');
       a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'haidara-inventory.csv'; a.click();
+      a.download = 'haidara-inventory.csv';
+      a.click();
+    }
+
+    // ====== FULL SETTINGS MODAL ======
+    function renderSettingsLists() {
+      const catList = document.getElementById('settings-catalog-list');
+      if (catList) {
+        catList.innerHTML = state.settings.catalog.map((m, idx) => `
+          <div class="surface-elevated rounded-lg p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <span class="sm:col-span-5 text-xs font-semibold truncate">${m.name}</span>
+            <input type="number" value="${m.buyPrice}" onchange="state.settings.catalog[${idx}].buyPrice = Number(this.value)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_buy')}" />
+            <input type="number" value="${m.sellPrice}" onchange="state.settings.catalog[${idx}].sellPrice = Number(this.value)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_sell')}" />
+            <button type="button" onclick="removeCatalogModel(${idx})" class="sm:col-span-1 py-1 rounded-lg text-xs badge-danger"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
+
+      const uList = document.getElementById('settings-users-list');
+      if (uList) {
+        uList.innerHTML = state.users.filter(u => u.status === 'approved').map(u => `
+          <div class="surface-elevated rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-bold">${u.name}</span>
+              <span class="ms-1" style="color: var(--text-muted);" dir="ltr">(${u.email})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full font-semibold badge-info">${getRoleLabel(u.role)}</span>
+              ${u.role !== 'owner' ? `<button type="button" onclick="deleteUser('${u.id}'); renderSettingsLists();" class="px-2 py-1 rounded-lg badge-danger"><i class="fa-solid fa-trash"></i></button>` : ''}
+            </div>
+          </div>
+        `).join('');
+      }
     }
 
     function openSettingsModal() {
       document.getElementById('setting-box-cost').value = state.settings.boxCost;
       document.getElementById('setting-noon-pct').value = state.settings.noonPct;
-      renderSettingsCatalog();
-      renderSettingsUsers();
+      renderSettingsLists();
       document.getElementById('settings-modal').classList.remove('hidden');
       document.getElementById('settings-modal').classList.add('flex');
     }
 
-    function renderSettingsCatalog() {
-      const el = document.getElementById('settings-catalog-list');
-      if (!el) return;
-      el.innerHTML = state.settings.catalog.map((m, i) => `
-        <div class="surface-elevated rounded-lg p-2.5 flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
-          <span class="text-xs font-semibold flex-1 min-w-[140px]">${m.name}</span>
-          <div class="flex items-center gap-2">
-            <input type="number" id="cat-buy-${i}" value="${m.buyPrice}" min="0" class="app-input w-20 rounded-lg px-2 py-1 text-xs font-bold text-center tabular-nums" />
-            <input type="number" id="cat-sell-${i}" value="${m.sellPrice}" min="0" class="app-input w-20 rounded-lg px-2 py-1 text-xs font-bold text-center tabular-nums" />
-            <button type="button" onclick="deleteCatalogModel(${i})" class="p-1.5 rounded-lg badge-danger text-xs"><i class="fa-solid fa-trash-can"></i></button>
-          </div>
-        </div>
-      `).join('');
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
     }
 
     function addCatalogModel() {
-      const name = (document.getElementById('new-model-name').value || '').trim();
+      const name = document.getElementById('new-model-name').value.trim();
       const buyPrice = Number(document.getElementById('new-model-buy').value || 0);
       const sellPrice = Number(document.getElementById('new-model-sell').value || 0);
-      if (!name) { showToast(currentLang === 'ar' ? 'اكتب اسم الموديل' : 'Enter model name', 'error'); return; }
-      const prefix = name.replace(/[^a-zA-Z0-9]/g, '').slice(0, 2).toUpperCase() || 'PR';
-      state.settings.catalog.push({ name, prefix, buyPrice, sellPrice });
+      if (!name) return;
+      state.settings.catalog.push({ name, prefix: name.slice(0, 2).toUpperCase(), buyPrice, sellPrice });
       document.getElementById('new-model-name').value = '';
       document.getElementById('new-model-buy').value = '';
       document.getElementById('new-model-sell').value = '';
-      renderSettingsCatalog();
-      showToast(currentLang === 'ar' ? 'تمت إضافة الموديل' : 'Model added');
+      renderSettingsLists();
     }
 
-    function deleteCatalogModel(idx) {
+    function removeCatalogModel(idx) {
       state.settings.catalog.splice(idx, 1);
-      renderSettingsCatalog();
-    }
-
-    function renderSettingsUsers() {
-      const el = document.getElementById('settings-users-list');
-      if (!el) return;
-      el.innerHTML = state.users.filter(u => u.status === 'approved').map(u => {
-        const rKey = u.role === 'owner' ? 'role_owner' : u.role === 'partner' ? 'role_partner' : 'role_operator';
-        return `
-        <div class="surface-elevated rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <div class="min-w-[140px]">
-            <span class="font-bold">${u.name}</span>
-            <span class="block text-[10px] tabular-nums" style="color: var(--text-muted);" dir="ltr">${u.email}</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="px-2 py-0.5 rounded-full badge-info font-semibold text-[10px]">${t(rKey)}</span>
-            ${u.role === 'partner' ? `<input type="number" value="${u.paidTotal || 0}" onchange="updatePartnerPaid('${u.id}', this.value)" class="app-input w-20 rounded-lg px-2 py-1 font-bold text-center tabular-nums" />` : ''}
-            ${u.role !== 'owner' ? `<button type="button" onclick="deleteUserFromSettings('${u.id}')" class="p-1.5 rounded-lg badge-danger"><i class="fa-solid fa-trash-can"></i></button>` : ''}
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    function updatePartnerPaid(id, val) {
-      const u = state.users.find(x => x.id === id);
-      if (u) u.paidTotal = Number(val || 0);
+      renderSettingsLists();
     }
 
     async function addUserFromSettings() {
-      const name = (document.getElementById('new-user-name').value || '').trim();
-      const email = (document.getElementById('new-user-email').value || '').trim().toLowerCase();
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
       const role = document.getElementById('new-user-role').value;
       const pass = document.getElementById('new-user-pass').value;
       if (!name || !email || pass.length < 6) {
-        showToast(currentLang === 'ar' ? 'أدخل الاسم والإيميل وكلمة مرور (6 أحرف على الأقل)' : 'Enter name, email, and password (6+ chars)', 'error');
+        showToast(currentLang === 'ar' ? 'أكمل البيانات (كلمة المرور 6 أحرف على الأقل)' : 'Fill all fields (min 6 char password)', 'error');
         return;
       }
       if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
-        showToast(currentLang === 'ar' ? 'هذا البريد مسجل بالفعل' : 'Email already registered', 'error');
+        showToast(currentLang === 'ar' ? 'البريد مسجل بالفعل' : 'Email already exists', 'error');
         return;
       }
       const passwordHash = await hashPassword(pass);
-      state.users.push({ id: 'u_' + Date.now(), firstName: name, lastName: '', name, email, passwordHash, role, status: 'approved', paidTotal: 0, createdAt: Date.now() });
+      state.users.push({
+        id: 'u_' + Date.now(),
+        firstName: name,
+        lastName: '',
+        name,
+        email,
+        passwordHash,
+        role,
+        status: 'approved',
+        paidTotal: 0
+      });
       document.getElementById('new-user-name').value = '';
       document.getElementById('new-user-email').value = '';
       document.getElementById('new-user-pass').value = '';
-      renderSettingsUsers();
       saveData();
-      showToast(currentLang === 'ar' ? 'تمت إضافة المستخدم' : 'User added');
+      renderSettingsLists();
+      showToast(currentLang === 'ar' ? 'تمت إضافة المستخدم بنجاح' : 'User added successfully');
     }
 
-    function deleteUserFromSettings(id) {
-      state.users = state.users.filter(u => u.id !== id);
-      renderSettingsUsers();
-      saveData();
-      showToast(currentLang === 'ar' ? 'تم حذف المستخدم' : 'User deleted', 'info');
-    }
-
-    function closeSettingsModal() { document.getElementById('settings-modal').classList.add('hidden'); }
     function saveSettings() {
       state.settings.boxCost = Number(document.getElementById('setting-box-cost').value || 35);
       state.settings.noonPct = Number(document.getElementById('setting-noon-pct').value || 30);
-      state.settings.catalog.forEach((m, i) => {
-        const b = document.getElementById(`cat-buy-${i}`);
-        const s = document.getElementById(`cat-sell-${i}`);
-        if (b) m.buyPrice = Number(b.value || 0);
-        if (s) m.sellPrice = Number(s.value || 0);
-      });
       closeSettingsModal();
       saveData();
       showToast(currentLang === 'ar' ? 'تم حفظ الإعدادات' : 'Settings saved');
     }
 
+    // ====== INIT ======
     window.addEventListener('DOMContentLoaded', () => {
       loadData();
       applyTheme(currentTheme);
       applyLang(currentLang);
+      // Auto-restore saved session if valid (30 days)
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (saved && saved.userId && saved.expiresAt > Date.now()) {
+          const u = state.users.find(x => x.id === saved.userId && x.status === 'approved');
+          if (u) {
+            currentUser = u;
+            document.getElementById('login-screen').classList.add('hidden');
+            applyRolePermissions();
+          } else {
+            localStorage.removeItem(SESSION_KEY);
+          }
+        } else if (saved) {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {}
       loadFromCloud(true);
       setInterval(() => loadFromCloud(true), 10000);
     });

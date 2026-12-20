@@ -2370,16 +2370,19 @@
       if (!ctx) return;
       const styles = getComputedStyle(document.documentElement);
       const legendColor = styles.getPropertyValue('--text-secondary').trim() || '#4B5563';
-      const data = [m.mohsenCount, m.mahmoudCount, m.sold];
+      const emptyColor = styles.getPropertyValue('--border').trim() || '#DCE1E8';
+      const data = [m.mohsenCount, m.mahmoudCount, m.sold, m.transit];
       const hasData = data.some(v => v > 0);
       if (statusChart) statusChart.destroy();
       statusChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
-          labels: [t('warehouse_mohsen'), t('warehouse_mahmoud'), t('status_sold')],
+          labels: [t('warehouse_mohsen'), t('warehouse_mahmoud'), t('status_sold'), t('status_transit')],
           datasets: [{
             data: hasData ? data : [1],
-            backgroundColor: hasData ? ['#15803D', '#0E6B7B', '#6D28D9'] : [styles.getPropertyValue('--border').trim() || '#DCE1E8'],
+            backgroundColor: hasData
+              ? ['#15803D', '#DC2626', '#2563EB', '#7C3AED']
+              : [emptyColor],
             borderWidth: 0
           }]
         },
@@ -2388,7 +2391,28 @@
           maintainAspectRatio: false,
           cutout: '68%',
           plugins: {
-            legend: { position: 'bottom', labels: { color: legendColor, font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 } } }
+            tooltip: {
+              enabled: hasData
+            },
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: legendColor,
+                font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 },
+                generateLabels: function(chart) {
+                  const labels = chart.data.labels || [];
+                  const colors = ['#15803D', '#DC2626', '#2563EB', '#7C3AED'];
+                  return labels.map((text, i) => ({
+                    text,
+                    fillStyle: colors[i],
+                    strokeStyle: colors[i],
+                    fontColor: legendColor,
+                    hidden: false,
+                    index: i
+                  }));
+                }
+              }
+            }
           }
         }
       });

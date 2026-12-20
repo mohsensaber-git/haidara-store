@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حيدرة للساعات - إدارة المخزن والحسابات</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Amiri (Classic Arabic Calligraphy) + Tajawal (Modern Clean UI) + Outfit (Numbers/Codes) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Outfit:wght@500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js for crisp visualization -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'Outfit', 'system-ui', 'sans-serif'],
+            display: ['Amiri', 'Tajawal', 'serif'],
+            mono: ['Outfit', 'monospace'],
+          },
+          colors: {
+            brand: {
+              teal: '#2da8bd',
+              tealLight: '#5ec9db',
+              sage: '#72b578',
+              emerald: '#1a6b54',
+              navy: '#0b2239',
+              dark: '#06111d',
+              card: '#0d1f33',
+              cardHover: '#132a44',
+              border: '#1c3a57',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Tajawal', 'Outfit', system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #0e2a42 0%, #06111d 55%, #040b14 100%);
+      color: #f0f6fa;
+      overflow-x: hidden;
+    }
+    .font-display {
+      font-family: 'Amiri', 'Tajawal', serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #06111d;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1c3a57;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #2da8bd;
+    }
+    .glass-card {
+      background: rgba(13, 31, 51, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(45, 168, 189, 0.18);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+    }
+    .brand-gradient-bg {
+      background: linear-gradient(135deg, #2da8bd 0%, #52b788 55%, #72b578 100%);
+    }
+    .brand-gradient-text {
+      background: linear-gradient(135deg, #5ec9db 0%, #86d18a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .tab-active {
+      background: linear-gradient(135deg, #2da8bd 0%, #52b788 100%);
+      color: #04101c;
+      font-weight: 800;
+      box-shadow: 0 4px 16px rgba(45, 168, 189, 0.35);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================== LOGIN OVERLAY SCREEN ===================== -->
+  <div id="login-screen" class="fixed inset-0 z-40 bg-[#06111d] flex items-center justify-center p-4" style="background: radial-gradient(circle at center, #10324d 0%, #06111d 70%);">
+    <div class="glass-card rounded-3xl w-full max-w-md p-6 sm:p-8 border border-[#2da8bd]/30 shadow-2xl">
+      <div class="text-center mb-6">
+        <!-- Brand Logo SVG (Inspired by Haidara Identity) -->
+        <div class="w-20 h-20 rounded-2xl bg-[#f6f3ed] flex items-center justify-center shadow-lg shadow-[#2da8bd]/25 mx-auto mb-3 p-2.5 border border-[#72b578]/40">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="haidaraGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#86d18a"/>
+                <stop offset="50%" stop-color="#2da8bd"/>
+                <stop offset="100%" stop-color="#0b2e59"/>
+              </linearGradient>
+            </defs>
+            <!-- Stylized Sail & Arabic Haa -->
+            <path d="M58 14 C72 34, 78 58, 66 78 C54 70, 44 68, 36 74 C52 54, 60 36, 58 14 Z" fill="url(#haidaraGrad)"/>
+            <path d="M22 46 C34 36, 52 38, 54 46 C44 48, 34 62, 34 78 C34 94, 58 102, 86 82 C68 108, 34 114, 24 90 C16 70, 26 52, 42 46 C34 44, 26 48, 22 46 Z" fill="url(#haidaraGrad)"/>
+            <path d="M16 72 C24 94, 68 96, 98 66 C106 58, 102 44, 88 38 C98 46, 96 58, 84 68 C58 88, 26 84, 16 72 Z" fill="url(#haidaraGrad)" opacity="0.9"/>
+          </svg>
+        </div>
+        <h1 class="font-display text-4xl font-bold brand-gradient-text tracking-wide">حيدرة</h1>
+        <p class="text-xs text-[#72b578] font-semibold mt-1">نظام إدارة المخزن والحسابات الخاص بالمتجر</p>
+      </div>
+
+      <form onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">المستخدم / الرتبة *</label>
+          <select id="login-user-select" required class="w-full bg-[#071524] border border-[#1c3a57] rounded-xl px-4 py-3 text-sm text-white font-semibold focus:outline-none focus:border-[#2da8bd]">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">كود الدخول السري (PIN) *</label>
+          <input type="password" id="login-pin" inputmode="numeric" required placeholder="أدخل الكود..." class="w-full bg-[#071524] border border-[#1c3a57] rounded-xl px-4 py-3 text-center text-lg tracking-[0.4em] font-mono text-[#5ec9db] placeholder:tracking-normal placeholder:font-sans placeholder:text-sm focus:outline-none focus:border-[#2da8bd]" />
+        </div>
+
+        <p id="login-error" class="hidden text-xs text-rose-400 font-bold text-center bg-rose-500/10 border border-rose-500/30 rounded-xl py-2">
+          كود الدخول غير صحيح! حاول مرة أخرى.
+        </p>
+
+        <button type="submit" class="w-full brand-gradient-bg hover:opacity-95 text-[#04101c] font-extrabold text-sm py-3 rounded-xl shadow-lg shadow-[#2da8bd]/25 transition-all flex items-center justify-center gap-2">
+          <i class="fa-solid fa-right-to-bracket"></i> دخول إلى اللوحة
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 glass-card border-b border-[#1c3a57]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-[#f6f3ed] flex items-center justify-center shadow-lg shadow-[#2da8bd]/20 p-1.5 border border-[#72b578]/40">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="haidaraGradHeader" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#86d18a"/>
+                <stop offset="50%" stop-color="#2da8bd"/>
+                <stop offset="100%" stop-color="#0b2e59"/>
+              </linearGradient>
+            </defs>
+            <path d="M58 14 C72 34, 78 58, 66 78 C54 70, 44 68, 36 74 C52 54, 60 36, 58 14 Z" fill="url(#haidaraGradHeader)"/>
+            <path d="M22 46 C34 36, 52 38, 54 46 C44 48, 34 62, 34 78 C34 94, 58 102, 86 82 C68 108, 34 114, 24 90 C16 70, 26 52, 42 46 C34 44, 26 48, 22 46 Z" fill="url(#haidaraGradHeader)"/>
+            <path d="M16 72 C24 94, 68 96, 98 66 C106 58, 102 44, 88 38 C98 46, 96 58, 84 68 C58 88, 26 84, 16 72 Z" fill="url(#haidaraGradHeader)" opacity="0.9"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-display text-xl sm:text-2xl font-bold tracking-wide brand-gradient-text leading-none">متجر حيدرة</h1>
+          <p id="active-user-badge" class="text-[11px] text-[#72b578] font-semibold mt-0.5">إدارة المخزن والحسابات</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-2 bg-[#071524]/90 p-1.5 rounded-xl border border-[#1c3a57]">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active px-4 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i> لوحة التحكم
+        </button>
+        <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn text-gray-300 hover:text-white px-4 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="package" class="w-4 h-4"></i> المخزن والساعات
+        </button>
+        <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn text-gray-300 hover:text-white px-4 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="wallet" class="w-4 h-4"></i> الحسابات والأرباح
+        </button>
+      </nav>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-add-watch-header" onclick="openWatchModal()" class="brand-gradient-bg hover:opacity-95 text-[#04101c] font-extrabold text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-lg shadow-[#2da8bd]/20">
+          <i class="fa-solid fa-plus"></i>
+          <span>إضافة ساعة</span>
+        </button>
+        <button id="btn-settings-header" onclick="openSettingsModal()" title="إعدادات الأسعار والمستخدمين" class="p-2 px-2.5 rounded-xl bg-[#071524] hover:bg-[#2da8bd]/20 text-[#5ec9db] hover:text-white border border-[#1c3a57] hover:border-[#2da8bd]/40 transition-all">
+          <i class="fa-solid fa-gear text-sm sm:text-base"></i>
+        </button>
+        <button id="btn-backup-header" onclick="openBackupModal()" title="النسخ الاحتياطي" class="p-2 px-2.5 rounded-xl bg-[#071524] hover:bg-[#132a44] text-gray-300 hover:text-white border border-[#1c3a57] transition-all">
+          <i class="fa-solid fa-database text-sm sm:text-base"></i>
+        </button>
+        <button onclick="logout()" title="تسجيل الخروج وتبديل الحساب" class="p-2 px-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/25 transition-all">
+          <i class="fa-solid fa-right-from-bracket text-sm sm:text-base"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden flex border-t border-[#1c3a57] bg-[#06111d]/95 px-2 py-1.5 gap-1.5">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn tab-active flex-1 py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i> الرئيسية
+      </button>
+      <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn flex-1 text-gray-300 py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+        <i data-lucide="package" class="w-3.5 h-3.5"></i> المخزن
+      </button>
+      <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn flex-1 text-gray-300 py-2 rounded-lg text-xs transition-all flex items-center justify-center gap-1.5">
+        <i data-lucide="wallet" class="w-3.5 h-3.5"></i> الحسابات
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================== DASHBOARD TAB ===================== -->
+    <section id="tab-dashboard" class="space-y-6">
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- Total Watches -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-gray-400 font-medium">إجمالي الساعات المسجلة</span>
+            <div class="w-8 h-8 rounded-lg bg-blue-500/15 text-blue-400 flex items-center justify-center">
+              <i class="fa-solid fa-layer-group"></i>
+            </div>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-white" id="kpi-total">0</div>
+          <p class="text-[11px] sm:text-xs text-gray-400 mt-1" id="kpi-total-sub">وصلت: 0 | في الطريق: 0 | مباعة: 0</p>
+        </div>
+
+        <!-- Mohsen Warehouse -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-gray-400 font-medium">مخزن محسن</span>
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <i class="fa-solid fa-warehouse"></i>
+            </div>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400" id="kpi-mohsen">0</div>
+          <p class="text-[11px] sm:text-xs text-gray-400 mt-1" id="kpi-mohsen-cost">تكلفة: 0 ج.م</p>
+        </div>
+
+        <!-- Mahmoud Warehouse -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-gray-400 font-medium">مخزن محمود</span>
+            <div class="w-8 h-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
+              <i class="fa-solid fa-box-archive"></i>
+            </div>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-sky-400" id="kpi-mahmoud">0</div>
+          <p class="text-[11px] sm:text-xs text-gray-400 mt-1" id="kpi-mahmoud-cost">تكلفة: 0 ج.م</p>
+        </div>
+
+        <!-- Sold -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="text-xs sm:text-sm text-gray-400 font-medium">تم البيع</span>
+            <div class="w-8 h-8 rounded-lg bg-purple-500/15 text-purple-400 flex items-center justify-center">
+              <i class="fa-solid fa-bag-shopping"></i>
+            </div>
+          </div>
+          <div class="text-2xl sm:text-3xl font-extrabold text-purple-400" id="kpi-sold">0</div>
+          <p class="text-[11px] sm:text-xs text-gray-400 mt-1" id="kpi-transit-sub">في الطريق: 0 قطعة</p>
+        </div>
+      </div>
+
+      <!-- Financial Summary Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-blue-500">
+          <span class="text-xs text-gray-400 font-semibold">إجمالي تكلفة البضاعة (الكل)</span>
+          <div class="text-2xl font-extrabold text-white mt-1"><span id="kpi-capital">0</span> <span class="text-sm font-medium text-gray-400">ج.م</span></div>
+          <p class="text-xs text-gray-500 mt-1">يشمل الواصلة والمنتظرة والمباعة</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-emerald-500">
+          <span class="text-xs text-gray-400 font-semibold">إجمالي المبيعات المحققة</span>
+          <div class="text-2xl font-extrabold text-emerald-400 mt-1"><span id="kpi-revenue">0</span> <span class="text-sm font-medium text-gray-400">ج.م</span></div>
+          <p class="text-xs text-gray-500 mt-1">قيمة البيع قبل خصم العمولات والتكلفة</p>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 border-r-4 border-r-amber-500">
+          <span class="text-xs text-gray-400 font-semibold">صافي الربح الكلي</span>
+          <div class="text-2xl font-extrabold text-amber-400 mt-1"><span id="kpi-net-profit">0</span> <span class="text-sm font-medium text-gray-400">ج.م</span></div>
+          <p class="text-xs text-gray-500 mt-1">بعد خصم تكلفة الساعات والعمولات والمصاريف</p>
+        </div>
+      </div>
+
+      <!-- Chart & Recent Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4 text-amber-400"></i> توزيع حالات المخزن
+          </h3>
+          <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 lg:col-span-2 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4 text-amber-400"></i> أحدث الساعات المضافة
+            </h3>
+            <button onclick="switchTab('inventory')" class="text-xs text-amber-400 hover:underline font-semibold">عرض الكل ←</button>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="w-full text-right text-sm">
+              <thead>
+                <tr class="border-b border-gray-800 text-gray-400 text-xs">
+                  <th class="pb-2.5 font-semibold">الكود</th>
+                  <th class="pb-2.5 font-semibold">الموديل</th>
+                  <th class="pb-2.5 font-semibold">الشراء</th>
+                  <th class="pb-2.5 font-semibold">البيع</th>
+                  <th class="pb-2.5 font-semibold">المخزن</th>
+                  <th class="pb-2.5 font-semibold">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="recent-watches-body" class="divide-y divide-gray-800/60">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== INVENTORY TAB ===================== -->
+    <section id="tab-inventory" class="hidden space-y-5">
+      <!-- Mahmoud (Operator) Mini Dashboard - Visible ONLY to operator -->
+      <div id="operator-mini-dashboard" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-sky-500">
+          <span class="text-xs text-gray-400 font-semibold">إجمالي ساعات مخزنك</span>
+          <div id="op-total" class="text-2xl font-extrabold text-white mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-emerald-500">
+          <span class="text-xs text-gray-400 font-semibold">وصلت (متاحة)</span>
+          <div id="op-arrived" class="text-2xl font-extrabold text-emerald-400 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-amber-500">
+          <span class="text-xs text-gray-400 font-semibold">في الطريق (لم تصل)</span>
+          <div id="op-transit" class="text-2xl font-extrabold text-amber-400 mt-1">0</div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 border-r-4 border-r-purple-500">
+          <span class="text-xs text-gray-400 font-semibold">تم البيع</span>
+          <div id="op-sold" class="text-2xl font-extrabold text-purple-400 mt-1">0</div>
+        </div>
+      </div>
+
+      <!-- Search & Filter Bar -->
+      <div class="glass-card rounded-2xl p-4 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+          <input type="text" id="search-input" oninput="renderInventory()" placeholder="ابحث بالكود (مثال: MVMT-1001) أو الموديل أو رقم الشحنة..." class="w-full bg-gray-900 border border-gray-700 rounded-xl pr-10 pl-4 py-2.5 text-sm text-white placeholder-gray-500 focus:outline-none focus:border-amber-500 transition-colors" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-status" onchange="renderInventory()" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="all">كل الحالات</option>
+            <option value="arrived">وصلت (في المخزن)</option>
+            <option value="transit">في الطريق (لم تصل)</option>
+            <option value="sold">تم البيع</option>
+          </select>
+          <select id="filter-warehouse" onchange="renderInventory()" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="all">كل المخازن</option>
+            <option value="مخزن محسن">مخزن محسن</option>
+            <option value="مخزن محمود">مخزن محمود</option>
+          </select>
+          <select id="filter-partner" onchange="renderInventory()" class="hidden bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-amber-300 focus:outline-none focus:border-amber-500">
+            <option value="all">كل الشركاء</option>
+          </select>
+          <select id="filter-time" onchange="renderInventory()" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="all">كل الأوقات</option>
+            <option value="today">اليوم</option>
+            <option value="week">آخر أسبوع</option>
+            <option value="month">آخر شهر</option>
+            <option value="year">آخر سنة</option>
+          </select>
+          <select id="filter-price" onchange="renderInventory()" class="bg-gray-900 border border-gray-700 rounded-xl px-3 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="default">الترتيب: الأحدث</option>
+            <option value="price-asc">السعر: من الأقل للأعلى</option>
+            <option value="price-desc">السعر: من الأعلى للأقل</option>
+          </select>
+          <button onclick="openWatchModal()" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm px-4 py-2.5 rounded-xl flex items-center gap-1.5 transition-all">
+            <i class="fa-solid fa-plus"></i> إضافة قطعة
+          </button>
+        </div>
+      </div>
+
+      <!-- Inventory Table -->
+      <div class="glass-card rounded-2xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-right text-sm">
+            <thead class="bg-gray-900/80 border-b border-gray-800 text-gray-400 text-xs">
+              <tr>
+                <th class="px-4 py-3.5 font-semibold">كود الباركود</th>
+                <th class="px-4 py-3.5 font-semibold">الموديل</th>
+                <th class="px-4 py-3.5 font-semibold">رقم الشحنة</th>
+                <th class="px-4 py-3.5 font-semibold price-col">سعر الشراء</th>
+                <th class="px-4 py-3.5 font-semibold price-col">سعر البيع</th>
+                <th class="px-4 py-3.5 font-semibold price-col">المتوقع</th>
+                <th class="px-4 py-3.5 font-semibold">المخزن</th>
+                <th class="px-4 py-3.5 font-semibold">الحالة</th>
+                <th class="px-4 py-3.5 font-semibold text-center">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body" class="divide-y divide-gray-800/60">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+        <div id="inventory-empty" class="hidden py-12 text-center text-gray-400">
+          <i data-lucide="package-open" class="w-12 h-12 mx-auto mb-3 text-gray-600"></i>
+          <p class="font-semibold">مفيش ساعات مطابقة للبحث</p>
+          <p class="text-xs text-gray-500 mt-1">اضغط على "إضافة ساعة" لتسجيل قطعة جديدة في المخزن.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ACCOUNTS TAB ===================== -->
+    <section id="tab-accounts" class="hidden space-y-6">
+      <!-- Financial Breakdown Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <span class="text-xs text-gray-400 font-medium">إجمالي رأس المال (بضاعة)</span>
+          <div class="text-xl sm:text-2xl font-extrabold text-white mt-1"><span id="acc-capital">0</span> <span class="text-xs text-gray-400">ج.م</span></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <span class="text-xs text-gray-400 font-medium">إجمالي المبيعات (الإيراد)</span>
+          <div class="text-xl sm:text-2xl font-extrabold text-emerald-400 mt-1"><span id="acc-revenue">0</span> <span class="text-xs text-gray-400">ج.م</span></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5">
+          <span class="text-xs text-gray-400 font-medium">مصاريف خارجية وعمولات</span>
+          <div class="text-xl sm:text-2xl font-extrabold text-rose-400 mt-1"><span id="acc-expenses">0</span> <span class="text-xs text-gray-400">ج.م</span></div>
+        </div>
+        <div class="glass-card rounded-2xl p-4 sm:p-5 border border-amber-500/30 bg-amber-500/5">
+          <span class="text-xs text-amber-300 font-medium">صافي الربح النهائي</span>
+          <div class="text-xl sm:text-2xl font-extrabold text-amber-400 mt-1"><span id="acc-net-profit">0</span> <span class="text-xs text-amber-300/70">ج.م</span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Sales Ledger -->
+        <div class="glass-card rounded-2xl p-5 lg:col-span-2">
+          <h3 class="text-base font-bold text-white mb-4 flex items-center gap-2">
+            <i data-lucide="receipt" class="w-4 h-4 text-emerald-400"></i> سجل المبيعات والأرباح لكل قطعة
+          </h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-right text-sm">
+              <thead>
+                <tr class="border-b border-gray-800 text-gray-400 text-xs">
+                  <th class="pb-2.5 font-semibold">الكود</th>
+                  <th class="pb-2.5 font-semibold">الموديل</th>
+                  <th class="pb-2.5 font-semibold">التكلفة</th>
+                  <th class="pb-2.5 font-semibold">سعر البيع</th>
+                  <th class="pb-2.5 font-semibold">عمولة/شحن</th>
+                  <th class="pb-2.5 font-semibold">صافي الربح</th>
+                </tr>
+              </thead>
+              <tbody id="sales-ledger-body" class="divide-y divide-gray-800/60">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="sales-empty" class="hidden py-8 text-center text-gray-500 text-sm">
+            لسه مفيش مبيعات مسجلة. سجّل بيع أي ساعة من قسم "المخزن" عشان تظهر هنا.
+          </div>
+        </div>
+
+        <!-- External Expenses -->
+        <div class="glass-card rounded-2xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-4 h-4 text-rose-400"></i> المصاريف الخارجية
+            </h3>
+            <button onclick="openExpenseModal()" class="text-xs bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 font-bold px-3 py-1.5 rounded-lg transition-all flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> مصروف جديد
+            </button>
+          </div>
+          <div id="expenses-list" class="space-y-2.5 flex-1">
+            <!-- Populated by JS -->
+          </div>
+          <div id="expenses-empty" class="hidden py-8 text-center text-gray-500 text-xs">
+            مفيش مصاريف خارجية مسجلة (زي: طباعة ستيكرات، مواصلات، إعلانات).
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ADD / EDIT WATCH MODAL ===================== -->
+  <div id="watch-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto border border-gray-700 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-gray-800">
+        <h2 id="watch-modal-title" class="text-lg font-bold text-white">إضافة ساعة جديدة</h2>
+        <button onclick="closeWatchModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="watch-form" onsubmit="saveWatch(event)" class="p-5 space-y-4">
+        <input type="hidden" id="watch-id" />
+
+        <!-- Code / Barcode -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">كود الساعة / الباركود *</label>
+          <div class="flex gap-2">
+            <input type="text" id="watch-code" required placeholder="مثال: MVMT-1001" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500 uppercase" />
+            <button type="button" onclick="generateWatchCode()" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-amber-400 text-xs font-bold px-3 rounded-xl flex items-center gap-1 whitespace-nowrap">
+              <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> توليد كود
+            </button>
+          </div>
+        </div>
+
+        <!-- Model & Shipment -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">الموديل / النوع *</label>
+            <select id="watch-model" required onchange="onModelChange()" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+              <!-- Populated dynamically from Settings catalog -->
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">رقم الشحنة (Shipment #)</label>
+            <input type="text" id="watch-shipment" placeholder="مثال: SHP-01" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- Purchase Price & Selling Price (Side by Side, Auto-filled) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">سعر الشراء (تلقائي) *</label>
+            <input type="number" id="watch-cost" required min="0" step="0.01" placeholder="تلقائي من الإعدادات" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-amber-300 font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">سعر البيع (تلقائي) *</label>
+            <input type="number" id="watch-sell-price" required min="0" step="0.01" placeholder="تلقائي من الإعدادات" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-emerald-400 font-bold focus:outline-none focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <!-- Box & Bag Toggle -->
+        <label class="flex items-center justify-between bg-gray-900/90 border border-gray-700/80 rounded-xl px-3.5 py-2.5 cursor-pointer hover:border-amber-500/40 transition-colors">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="watch-has-box" class="w-4 h-4 accent-amber-500 rounded" />
+            <span class="text-sm font-semibold text-gray-200">إضافة علبة وشنطة</span>
+          </div>
+          <span id="watch-box-cost-badge" class="text-xs font-bold text-amber-400">+35 ج.م</span>
+        </label>
+
+        <!-- Status & Warehouse (Right under Status) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">الحالة *</label>
+            <select id="watch-status" required class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="arrived">وصلت (في المخزن)</option>
+              <option value="transit">في الطريق (لم تصل)</option>
+              <option value="sold">تم البيع</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">المخزن / مكان التسليم *</label>
+            <select id="watch-warehouse" required class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+              <option value="مخزن محسن">مخزن محسن</option>
+              <option value="مخزن محمود">مخزن محمود</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Partner / Owner of this Watch -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">الساعة تابعة لمين (المالك / الشريك) *</label>
+          <select id="watch-partner" required class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-emerald-300 font-semibold focus:outline-none focus:border-emerald-500">
+            <!-- Populated dynamically -->
+          </select>
+        </div>
+
+        <!-- Cost & Packaging -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">قناة البيع</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="channel-direct-btn" onclick="setSaleChannel('direct')" class="py-2 rounded-xl border text-xs font-bold bg-emerald-500/20 border-emerald-500/50 text-emerald-300">مباشر / فيسبوك (0%)</button>
+            <button type="button" id="channel-noon-btn" onclick="setSaleChannel('noon')" class="py-2 rounded-xl border text-xs font-bold bg-gray-900 border-gray-700 text-gray-300">نون (خصم <span id="noon-pct-label">30</span>%)</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">سعر البيع (ج.م) *</label>
+          <input type="number" id="sell-price" required min="0" step="0.01" oninput="updateSalePreview(true)" placeholder="مثال: 300" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">عمولة المنصة / الشحن / عمولة محمود (ج.م)</label>
+          <input type="number" id="sell-fee" min="0" step="0.01" value="0" oninput="updateSalePreview(false)" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">علبة وشنطة (ج.م)</label>
+            <div class="flex gap-2">
+              <input type="number" id="watch-packaging" min="0" step="0.01" value="0" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500" />
+              <button type="button" onclick="document.getElementById('watch-packaging').value = 35" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-xs font-semibold px-2.5 rounded-xl text-gray-300">+35</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Status -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">الحالة *</label>
+          <select id="watch-status" required class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-amber-500">
+            <option value="arrived">وصلت (في المخزن)</option>
+            <option value="transit">لم تصل (قيد الشحن / الانتظار)</option>
+            <option value="courier">خرجت مع مندوب</option>
+            <option value="sold">تم البيع</option>
+          </select>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">ملاحظات</label>
+          <textarea id="watch-notes" rows="2" placeholder="اللون، المينا، أي تفاصيل إضافية..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2 text-sm text-white focus:outline-none focus:border-amber-500"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+          <button type="button" onclick="closeWatchModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-gray-800">إلغاء</button>
+          <button type="submit" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm px-6 py-2.5 rounded-xl shadow-lg shadow-amber-500/20">حفظ الساعة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== SELL WATCH MODAL ===================== -->
+  <div id="sell-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-md border border-gray-700 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-gray-800">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="shopping-bag" class="w-5 h-5 text-emerald-400"></i> تسجيل بيع ساعة
+        </h2>
+        <button onclick="closeSellModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="sell-form" onsubmit="confirmSale(event)" class="p-5 space-y-4">
+        <input type="hidden" id="sell-watch-id" />
+        <div class="bg-gray-900/90 p-3 rounded-xl border border-gray-800 text-sm">
+          <div class="flex justify-between"><span class="text-gray-400">الكود:</span><span id="sell-watch-code" class="font-bold text-amber-400"></span></div>
+          <div class="flex justify-between mt-1"><span class="text-gray-400">التكلفة الإجمالية:</span><span id="sell-watch-cost" class="font-bold text-white"></span></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">سعر البيع (ج.م) *</label>
+          <input type="number" id="sell-price" required min="0" step="0.01" oninput="updateSalePreview()" placeholder="مثال: 300" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">عمولات / خصم منصة / مواصلات (ج.م)</label>
+          <div class="flex gap-2">
+            <input type="number" id="sell-fee" min="0" step="0.01" value="0" oninput="updateSalePreview()" class="flex-1 bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            <button type="button" onclick="applyNoonFee()" class="bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold px-3 rounded-xl whitespace-nowrap">نون 30%</button>
+          </div>
+        </div>
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-3 flex justify-between items-center">
+          <span class="text-xs font-semibold text-emerald-300">صافي الربح من هذه البيعة:</span>
+          <span id="sell-profit-preview" class="text-lg font-extrabold text-emerald-400">0 ج.م</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+          <button type="button" onclick="closeSellModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-gray-800">إلغاء</button>
+          <button type="submit" class="bg-emerald-500 hover:bg-emerald-400 text-gray-950 font-bold text-sm px-6 py-2.5 rounded-xl">تأكيد البيع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== ADD EXPENSE MODAL ===================== -->
+  <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-md border border-gray-700 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-gray-800">
+        <h2 class="text-lg font-bold text-white">تسجيل مصروف خارجي</h2>
+        <button onclick="closeExpenseModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="saveExpense(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">وصف المصروف *</label>
+          <input type="text" id="expense-title" required placeholder="مثال: طباعة ستيكرات باركود، مواصلات، إعلانات..." class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-gray-300 mb-1.5">المبلغ (ج.م) *</label>
+          <input type="number" id="expense-amount" required min="0.01" step="0.01" placeholder="مثال: 50" class="w-full bg-gray-900 border border-gray-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-rose-500" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-gray-800">
+          <button type="button" onclick="closeExpenseModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-gray-300 hover:bg-gray-800">إلغاء</button>
+          <button type="submit" class="bg-rose-500 hover:bg-rose-400 text-white font-bold text-sm px-6 py-2.5 rounded-xl">حفظ المصروف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== BACKUP MODAL ===================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/70 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-md border border-gray-700 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-gray-800">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i data-lucide="database" class="w-5 h-5 text-amber-400"></i> النسخ الاحتياطي والبيانات
+        </h2>
+        <button onclick="closeBackupModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div class="p-5 space-y-3">
+        <p class="text-xs text-gray-400 leading-relaxed">البيانات تُحفظ تلقائياً على جهازك (داخل المتصفح). يفضل تحميل نسخة احتياطية (JSON) من وقت لآخر للحفاظ على حساباتك.</p>
+        <button onclick="exportJSON()" class="w-full bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm">
+          <i data-lucide="download" class="w-4 h-4 text-amber-400"></i> تصدير نسخة احتياطية (JSON)
+        </button>
+        <button onclick="exportCSV()" class="w-full bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4 text-emerald-400"></i> تصدير جدول الساعات (CSV / Excel)
+        </button>
+        <label class="w-full bg-gray-800 hover:bg-gray-700 border border-gray-700 text-white font-semibold py-2.5 rounded-xl flex items-center justify-center gap-2 text-sm cursor-pointer">
+          <i data-lucide="upload" class="w-4 h-4 text-blue-400"></i> استيراد نسخة احتياطية (JSON)
+          <input type="file" accept=".json" onchange="importJSON(event)" class="hidden" />
+        </label>
+        <div class="pt-3 border-t border-gray-800">
+          <button onclick="resetAllData()" class="w-full bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/30 text-rose-400 font-semibold py-2 rounded-xl text-xs">
+            مسح كل البيانات والبدء من الصفر
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== SETTINGS MODAL (⚙️) ===================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-card rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col border border-gray-700 shadow-2xl">
+      <div class="flex items-center justify-between p-5 border-b border-gray-800">
+        <h2 class="text-lg font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-gear text-amber-400"></i> إعدادات الأسعار والتكاليف الافتراضية
+        </h2>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Global Defaults -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-gray-900/70 p-4 rounded-xl border border-gray-800">
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">تكلفة العلبة والشنطة الافتراضية (ج.م)</label>
+            <input type="number" id="setting-box-cost" min="0" step="1" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 py-2 text-sm text-amber-400 font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-300 mb-1.5">نسبة عمولة نون الافتراضية (%)</label>
+            <input type="number" id="setting-noon-pct" min="0" max="100" step="0.5" class="w-full bg-gray-950 border border-gray-700 rounded-xl px-3 py-2 text-sm text-amber-400 font-bold focus:outline-none focus:border-amber-500" />
+          </div>
+        </div>
+
+        <!-- Catalog Table -->
+        <div>
+          <h3 class="text-sm font-bold text-white mb-2.5">كتالوج الموديلات (تُكتب الأسعار تلقائياً عند الإضافة)</h3>
+          <div id="settings-catalog-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- Add Custom Model -->
+        <div class="bg-gray-900/70 p-4 rounded-xl border border-gray-800 space-y-3">
+          <h4 class="text-xs font-bold text-amber-400">إضافة موديل جديد للكتالوج</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+            <input type="text" id="new-model-name" placeholder="اسم الموديل" class="sm:col-span-2 bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <input type="number" id="new-model-buy" placeholder="شراء (ج.م)" min="0" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+            <input type="number" id="new-model-sell" placeholder="بيع (ج.م)" min="0" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-amber-500" />
+          </div>
+          <div class="flex justify-end">
+            <button type="button" onclick="addCatalogModel()" class="bg-gray-800 hover:bg-gray-700 border border-gray-700 text-amber-400 text-xs font-bold px-4 py-1.5 rounded-lg">
+              + إضافة للكتالوج
+            </button>
+          </div>
+        </div>
+
+        <!-- Users & Roles Management -->
+        <div class="pt-2 border-t border-gray-800 space-y-3">
+          <h3 class="text-sm font-bold text-white flex items-center gap-2">
+            <i class="fa-solid fa-users-gear text-sky-400"></i> إدارة المستخدمين والأكواد (ومدفوعات الشركاء)
+          </h3>
+          <p class="text-[11px] text-gray-400">يمكنك هنا تحديد <span class="text-emerald-400 font-bold">المبلغ المدفوع شامل التوصيل</span> لكل شريك ليظهر له في لوحته الخاصة.</p>
+          <div id="settings-users-list" class="space-y-2">
+            <!-- Populated by JS -->
+          </div>
+          <div class="bg-gray-900/70 p-4 rounded-xl border border-gray-800 space-y-3">
+            <h4 class="text-xs font-bold text-sky-400">إضافة مستخدم جديد</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input type="text" id="new-user-name" placeholder="الاسم (مثال: أحمد)" class="sm:col-span-2 bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-white focus:outline-none focus:border-sky-500" />
+              <select id="new-user-role" class="bg-gray-950 border border-gray-700 rounded-lg px-2 py-2 text-xs text-white focus:outline-none focus:border-sky-500">
+                <option value="owner">مالك (صلاحية كاملة)</option>
+                <option value="partner">شريك (متابعة وحسابات)</option>
+                <option value="operator">مخزن/تشغيل (إدارة الساعات)</option>
+              </select>
+              <input type="text" id="new-user-pin" placeholder="كود PIN" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-amber-400 font-mono focus:outline-none focus:border-sky-500" />
+            </div>
+            <div class="flex justify-end">
+              <button type="button" onclick="addNewUser()" class="bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-sky-300 text-xs font-bold px-4 py-1.5 rounded-lg">
+                + إضافة مستخدم
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 p-4 border-t border-gray-800">
+        <button type="button" onclick="closeSettingsModal()" class="px-4 py-2 rounded-xl text-sm font-semibold text-gray-300 hover:bg-gray-800">إغلاق</button>
+        <button type="button" onclick="saveSettings()" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-sm px-6 py-2 rounded-xl">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    const STORAGE_KEY = 'haidara_watches_db_v2';
+    const CLOUD_DB_URL = 'https://haidara-store-default-rtdb.firebaseio.com/haidara_store.json';
+
+    const DEFAULT_SETTINGS = {
+      boxCost: 35,
+      noonPct: 30,
+      catalog: [
+        { name: 'بوستيف (Positif) جلد', prefix: 'PS', buyPrice: 80, sellPrice: 220 },
+        { name: 'الكاربون (AP أسود)', prefix: 'AP', buyPrice: 100, sellPrice: 250 },
+        { name: 'كاسيو أسود / مينا سوداء', prefix: 'CS', buyPrice: 110, sellPrice: 250 },
+        { name: 'تيسوت (Tissot) معدن', prefix: 'TS', buyPrice: 120, sellPrice: 280 },
+        { name: 'كاسيو القمرية (Moonphase)', prefix: 'CM', buyPrice: 130, sellPrice: 300 },
+        { name: 'باكدج CK (طقم حريمي)', prefix: 'CK', buyPrice: 200, sellPrice: 350 }
+      ]
+    };
+
+    const DEFAULT_USERS = [
+      { id: 'u_owner', name: 'أنت (المالك / التاجر)', role: 'owner', pin: '1234', paidTotal: 0 },
+      { id: 'u_partner', name: 'خالك (الشريك)', role: 'partner', pin: '2222', paidTotal: 0 },
+      { id: 'u_mahmoud', name: 'محمود (إدارة المخزن)', role: 'operator', pin: '3333', paidTotal: 0 }
+    ];
+
+    const ROLE_LABELS = {
+      owner: { label: 'مالك / تاجر', color: 'text-amber-400' },
+      partner: { label: 'شريك (متابعة)', color: 'text-emerald-400' },
+      operator: { label: 'تشغيل ومخزن', color: 'text-sky-400' }
+    };
+
+    const DEFAULT_DATA = {
+      settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      watches: [
+        { id: 'w1', code: 'PS-1001', model: 'بوستيف (Positif) جلد', shipment: 'SHP-01', cost: 80, packaging: 35, sellPrice: 220, status: 'arrived', warehouse: 'مخزن محسن', partnerId: 'u_partner', notes: 'جلد أسود', salePrice: 0, saleFee: 0, createdAt: Date.now() - 200000 },
+        { id: 'w2', code: 'CS-1002', model: 'كاسيو أسود / مينا سوداء', shipment: 'SHP-01', cost: 110, packaging: 35, sellPrice: 250, status: 'transit', warehouse: 'مخزن محمود', partnerId: 'u_owner', notes: 'أسود كامل', salePrice: 0, saleFee: 0, createdAt: Date.now() - 100000 }
+      ],
+      expenses: []
+    };
+
+    let state = JSON.parse(JSON.stringify(DEFAULT_DATA));
+    let currentUser = null;
+    let statusChart = null;
+    let currentSaleChannel = 'direct';
+
+    const STATUS_MAP = {
+      arrived: { label: 'وصلت (في المخزن)', bg: 'bg-emerald-500/15', text: 'text-emerald-400', border: 'border-emerald-500/30' },
+      transit: { label: 'في الطريق (لم تصل)', bg: 'bg-amber-500/15', text: 'text-amber-400', border: 'border-amber-500/30' },
+      sold:    { label: 'تم البيع', bg: 'bg-purple-500/15', text: 'text-purple-400', border: 'border-purple-500/30' }
+    };
+
+    function saveData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Failed to save data locally:', e);
+      }
+      renderAll();
+      // Sync to Firebase Realtime Database (Cloud)
+      syncToCloud();
+    }
+
+    async function syncToCloud() {
+      try {
+        await fetch(CLOUD_DB_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+      } catch (e) {
+        console.warn('Cloud sync failed (will retry later):', e);
+      }
+    }
+
+    async function loadFromCloud(silent = false) {
+      try {
+        const res = await fetch(CLOUD_DB_URL + '?t=' + Date.now());
+        if (!res.ok) return;
+        const parsed = await res.json();
+        if (parsed && (Array.isArray(parsed.watches) || parsed.settings)) {
+          state = {
+            settings: parsed.settings || state.settings,
+            users: (Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : state.users,
+            watches: Array.isArray(parsed.watches) ? parsed.watches : state.watches,
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : state.expenses
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          populateLoginUsers();
+          if (currentUser) {
+            const updatedUser = state.users.find(u => u.id === currentUser.id);
+            if (updatedUser) currentUser = updatedUser;
+            renderAll();
+          }
+          if (!silent) showToast('تمت مزامنة البيانات من السحابة بنجاح', 'success');
+        } else {
+          // First time on cloud: push local default state to Firebase
+          syncToCloud();
+        }
+      } catch (e) {
+        console.warn('Could not load from cloud:', e);
+      }
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            settings: parsed.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+            users: (Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : JSON.parse(JSON.stringify(DEFAULT_USERS)),
+            watches: Array.isArray(parsed.watches) ? parsed.watches : JSON.parse(JSON.stringify(DEFAULT_DATA.watches)),
+            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : []
+          };
+        }
+      } catch (e) {
+        console.error('Failed to load data:', e);
+      }
+      populateLoginUsers();
+    }
+
+    function populateLoginUsers() {
+      const sel = document.getElementById('login-user-select');
+      if (!sel) return;
+      sel.innerHTML = state.users.map(u => {
+        const r = ROLE_LABELS[u.role] || ROLE_LABELS.operator;
+        return `<option value="${u.id}">${u.name} (${r.label})</option>`;
+      }).join('');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const userId = document.getElementById('login-user-select').value;
+      const pin = document.getElementById('login-pin').value.trim();
+      const errEl = document.getElementById('login-error');
+      const user = state.users.find(u => u.id === userId && u.pin === pin);
+      if (!user) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+      currentUser = user;
+      document.getElementById('login-pin').value = '';
+      document.getElementById('login-screen').classList.add('hidden');
+      applyRolePermissions();
+      showToast(`أهلاً بك يا ${user.name}`);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('login-screen').classList.remove('hidden');
+      populateLoginUsers();
+    }
+
+    function getVisibleWatches() {
+      if (!currentUser) return [];
+      if (currentUser.role === 'partner') {
+        return state.watches.filter(w => {
+          if (w.partnerId) return w.partnerId === currentUser.id;
+          // Auto-assign Positif watches to uncle (u_partner) if partnerId is not set
+          if (currentUser.id === 'u_partner' && (w.model || '').toLowerCase().includes('positif')) return true;
+          if (currentUser.id === 'u_partner' && (w.model || '').includes('بوستيف')) return true;
+          return false;
+        });
+      }
+      if (currentUser.role === 'operator') {
+        return state.watches.filter(w => (w.warehouse || 'مخزن محسن') === 'مخزن محمود');
+      }
+      return state.watches;
+    }
+
+    function getPartnerName(partnerId, modelName = '') {
+      let pid = partnerId;
+      if (!pid && ((modelName || '').includes('بوستيف') || (modelName || '').toLowerCase().includes('positif'))) {
+        pid = 'u_partner';
+      }
+      const u = state.users.find(x => x.id === pid);
+      return u ? u.name : 'أنت (المالك)';
+    }
+
+    function populatePartnerSelects(selectedPartnerId = null) {
+      const ownersAndPartners = state.users.filter(u => u.role === 'owner' || u.role === 'partner');
+      const watchPartnerSel = document.getElementById('watch-partner');
+      if (watchPartnerSel) {
+        watchPartnerSel.innerHTML = ownersAndPartners.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+        if (selectedPartnerId && ownersAndPartners.some(u => u.id === selectedPartnerId)) {
+          watchPartnerSel.value = selectedPartnerId;
+        }
+      }
+      const filterPartnerSel = document.getElementById('filter-partner');
+      if (filterPartnerSel) {
+        filterPartnerSel.innerHTML = `<option value="all">كل الشركاء</option>` +
+          ownersAndPartners.map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+        if (currentUser && currentUser.role === 'owner') {
+          filterPartnerSel.classList.remove('hidden');
+        } else {
+          filterPartnerSel.classList.add('hidden');
+        }
+      }
+    }
+
+    function applyRolePermissions() {
+      if (!currentUser) return;
+      const r = ROLE_LABELS[currentUser.role] || ROLE_LABELS.operator;
+      document.getElementById('active-user-badge').textContent = `${currentUser.name} • ${r.label}`;
+
+      const isOwner = currentUser.role === 'owner';
+      const isPartner = currentUser.role === 'partner';
+      const isOperator = currentUser.role === 'operator';
+
+      // Header buttons visibility
+      document.getElementById('btn-settings-header').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-backup-header').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-add-watch-header').classList.toggle('hidden', isPartner);
+
+      // Tabs visibility based on role
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (isOperator && (tab === 'dashboard' || tab === 'accounts')) {
+          btn.classList.add('hidden');
+        } else {
+          btn.classList.remove('hidden');
+        }
+      });
+
+      // Operator Mini Dashboard & Price Columns Visibility
+      const opMiniDash = document.getElementById('operator-mini-dashboard');
+      if (opMiniDash) {
+        opMiniDash.classList.toggle('hidden', !isOperator);
+      }
+      document.querySelectorAll('.price-col').forEach(col => {
+        col.classList.toggle('hidden', isOperator);
+      });
+
+      populatePartnerSelects();
+
+      // Default landing tab
+      if (isOperator) switchTab('inventory');
+      else switchTab('dashboard');
+      renderAll();
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = type === 'success'
+        ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200'
+        : type === 'error'
+        ? 'bg-rose-950/90 border-rose-500/40 text-rose-200'
+        : 'bg-gray-900/90 border-amber-500/40 text-amber-200';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto border rounded-xl px-4 py-3 text-sm font-semibold shadow-xl flex items-center gap-2 transition-all ${colors}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 2800);
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'inventory', 'accounts'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === tab;
+        btn.classList.toggle('tab-active', isActive);
+        btn.classList.toggle('text-gray-300', !isActive);
+      });
+      if (tab === 'dashboard') updateChart();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderInventory();
+      renderAccounts();
+    }
+
+    function renderAccounts() {
+      const m = calculateMetrics();
+      const capEl = document.getElementById('acc-capital');
+      if (capEl) capEl.textContent = formatMoney(m.totalCapital);
+      const revEl = document.getElementById('acc-revenue');
+      if (revEl) revEl.textContent = formatMoney(m.totalRevenue);
+      const expEl = document.getElementById('acc-expenses');
+      if (expEl) expEl.textContent = formatMoney(m.externalExpenses + m.totalSaleFees);
+      const netEl = document.getElementById('acc-net-profit');
+      if (netEl) netEl.textContent = formatMoney(m.netProfit);
+
+      // Sales Ledger
+      const soldWatches = getVisibleWatches().filter(w => w.status === 'sold').sort((a, b) => (b.soldAt || b.createdAt || 0) - (a.soldAt || a.createdAt || 0));
+      const salesBody = document.getElementById('sales-ledger-body');
+      const salesEmpty = document.getElementById('sales-empty');
+      if (salesBody && salesEmpty) {
+        if (soldWatches.length === 0) {
+          salesBody.innerHTML = '';
+          salesEmpty.classList.remove('hidden');
+        } else {
+          salesEmpty.classList.add('hidden');
+          salesBody.innerHTML = soldWatches.map(w => {
+            const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+            const salePrice = Number(w.salePrice || 0);
+            const saleFee = Number(w.saleFee || 0);
+            const profit = salePrice - totalCost - saleFee;
+            return `
+              <tr class="hover:bg-gray-800/40">
+                <td class="py-2.5 font-mono text-xs text-amber-400 font-bold">${w.code}</td>
+                <td class="py-2.5 text-gray-200 font-medium">${w.model}</td>
+                <td class="py-2.5 text-gray-300">${formatMoney(totalCost)} ج.م</td>
+                <td class="py-2.5 text-emerald-400 font-bold">${formatMoney(salePrice)} ج.م</td>
+                <td class="py-2.5 text-rose-400">${formatMoney(saleFee)} ج.م</td>
+                <td class="py-2.5 font-bold ${profit >= 0 ? 'text-amber-400' : 'text-rose-400'}">${formatMoney(profit)} ج.م</td>
+              </tr>`;
+          }).join('');
+        }
+      }
+
+      // Expenses List
+      const expList = document.getElementById('expenses-list');
+      const expEmpty = document.getElementById('expenses-empty');
+      if (expList && expEmpty) {
+        if (state.expenses.length === 0) {
+          expList.innerHTML = '';
+          expEmpty.classList.remove('hidden');
+        } else {
+          expEmpty.classList.add('hidden');
+          expList.innerHTML = [...state.expenses].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).map(e => `
+            <div class="flex items-center justify-between bg-gray-900/90 border border-gray-800 rounded-xl px-3.5 py-2.5">
+              <div>
+                <div class="text-sm font-semibold text-white">${e.title}</div>
+                <div class="text-xs text-rose-400 font-bold mt-0.5">${formatMoney(e.amount)} ج.م</div>
+              </div>
+              <button onclick="deleteExpense('${e.id}')" title="حذف المصروف" class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/20">
+                <i class="fa-solid fa-trash text-xs"></i>
+              </button>
+            </div>`).join('');
+        }
+      }
+    }
+
+    function closeWatchModal() {
+      const modal = document.getElementById('watch-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function closeSellModal() {
+      const modal = document.getElementById('sell-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function confirmSale(e) {
+      e.preventDefault();
+      const id = document.getElementById('sell-watch-id').value;
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      w.status = 'sold';
+      w.salePrice = Number(document.getElementById('sell-price').value || 0);
+      w.saleFee = Number(document.getElementById('sell-fee').value || 0);
+      w.soldAt = Date.now();
+      closeSellModal();
+      saveData();
+      showToast(`تم تسجيل بيع ${w.code} بنجاح!`);
+    }
+
+    function markArrived(id) {
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      w.status = 'arrived';
+      saveData();
+      showToast(`تم تحديث حالة ${w.code} إلى "وصلت"`);
+    }
+
+    function deleteWatch(id) {
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      state.watches = state.watches.filter(x => x.id !== id);
+      saveData();
+      showToast(`تم حذف ${w.code}`, 'info');
+    }
+
+    function openExpenseModal() {
+      const modal = document.getElementById('expense-modal');
+      if (modal) {
+        document.getElementById('expense-title').value = '';
+        document.getElementById('expense-amount').value = '';
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeExpenseModal() {
+      const modal = document.getElementById('expense-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function saveExpense(e) {
+      e.preventDefault();
+      const title = document.getElementById('expense-title').value.trim();
+      const amount = Number(document.getElementById('expense-amount').value || 0);
+      if (!title || amount <= 0) return showToast('أدخل وصف ومبلغ صحيح للمصروف', 'error');
+      state.expenses.push({ id: 'exp_' + Date.now(), title, amount, createdAt: Date.now() });
+      closeExpenseModal();
+      saveData();
+      showToast('تم تسجيل المصروف بنجاح');
+    }
+
+    function deleteExpense(id) {
+      state.expenses = state.expenses.filter(x => x.id !== id);
+      saveData();
+      showToast('تم حذف المصروف', 'info');
+    }
+
+    function openBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    }
+
+    function closeBackupModal() {
+      const modal = document.getElementById('backup-modal');
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `haidara-backup-${new Date().toISOString().split('T')[0]}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تحميل النسخة الاحتياطية (JSON)');
+    }
+
+    function calculateMetrics() {
+      const visible = getVisibleWatches();
+      let arrived = 0, transit = 0, sold = 0;
+      let mohsenCount = 0, mohsenCost = 0;
+      let mahmoudCount = 0, mahmoudCost = 0;
+      let totalCapital = 0, totalRevenue = 0, soldCostTotal = 0, totalSaleFees = 0;
+
+      visible.forEach(w => {
+        const unitCost = Number(w.cost || 0) + Number(w.packaging || 0);
+        totalCapital += unitCost;
+        if (w.status === 'arrived') arrived++;
+        else if (w.status === 'transit') transit++;
+        else if (w.status === 'sold') {
+          sold++;
+          totalRevenue += Number(w.salePrice || 0);
+          soldCostTotal += unitCost;
+          totalSaleFees += Number(w.saleFee || 0);
+        }
+        if (w.status !== 'sold') {
+          if (w.warehouse === 'مخزن محمود') { mahmoudCount++; mahmoudCost += unitCost; }
+          else { mohsenCount++; mohsenCost += unitCost; }
+        }
+      });
+
+      const isPartner = currentUser && currentUser.role === 'partner';
+      const externalExpenses = isPartner ? 0 : state.expenses.reduce((sum, e) => sum + Number(e.amount || 0), 0);
+      const netProfit = totalRevenue - soldCostTotal - totalSaleFees - externalExpenses;
+      const partnerPaid = (isPartner && currentUser.paidTotal) ? Number(currentUser.paidTotal) : totalCapital;
+      return {
+        total: visible.length, arrived, transit, sold,
+        mohsenCount, mohsenCost, mahmoudCount, mahmoudCost,
+        totalCapital: isPartner ? partnerPaid : totalCapital,
+        watchesCost: totalCapital,
+        totalRevenue, totalSaleFees, externalExpenses, netProfit,
+        isPartner
+      };
+    }
+
+    function renderDashboard() {
+      const m = calculateMetrics();
+      document.getElementById('kpi-total').textContent = m.total;
+      document.getElementById('kpi-total-sub').textContent = `وصلت: ${m.arrived} | في الطريق: ${m.transit} | مباعة: ${m.sold}`;
+      document.getElementById('kpi-mohsen').textContent = m.mohsenCount;
+      document.getElementById('kpi-mohsen-cost').textContent = `تكلفة: ${formatMoney(m.mohsenCost)} ج.م`;
+      document.getElementById('kpi-mahmoud').textContent = m.mahmoudCount;
+      document.getElementById('kpi-mahmoud-cost').textContent = `تكلفة: ${formatMoney(m.mahmoudCost)} ج.م`;
+      document.getElementById('kpi-sold').textContent = m.sold;
+      document.getElementById('kpi-transit-sub').textContent = `في الطريق: ${m.transit} قطعة`;
+
+      document.getElementById('kpi-capital').textContent = formatMoney(m.totalCapital);
+      document.getElementById('kpi-revenue').textContent = formatMoney(m.totalRevenue);
+      document.getElementById('kpi-net-profit').textContent = formatMoney(m.netProfit);
+
+      const recent = [...getVisibleWatches()].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 5);
+      const tbody = document.getElementById('recent-watches-body');
+      if (recent.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-6 text-center text-gray-500 text-xs">لا توجد ساعات مضافة بعد</td></tr>`;
+      } else {
+        tbody.innerHTML = recent.map(w => {
+          const st = STATUS_MAP[w.status] || STATUS_MAP.arrived;
+          const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+          const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
+          return `
+            <tr class="hover:bg-gray-800/40">
+              <td class="py-2.5 font-mono text-xs text-amber-400 font-bold">${w.code}</td>
+              <td class="py-2.5 text-gray-200 font-medium">${w.model}</td>
+              <td class="py-2.5 text-amber-300 font-bold">${formatMoney(totalCost)}</td>
+              <td class="py-2.5 text-emerald-400 font-bold">${formatMoney(sell)}</td>
+              <td class="py-2.5 text-xs text-sky-300">${w.warehouse || 'مخزن محسن'}</td>
+              <td class="py-2.5"><span class="inline-flex px-2 py-0.5 rounded-full text-[11px] font-bold border ${st.bg} ${st.text} ${st.border}">${st.label}</span></td>
+            </tr>`;
+        }).join('');
+      }
+      updateChart(m);
+    }
+
+    function updateChart(m = calculateMetrics()) {
+      const ctx = document.getElementById('statusChart');
+      if (!ctx) return;
+      const data = [m.mohsenCount, m.mahmoudCount, m.sold];
+      const hasData = data.some(v => v > 0);
+      if (statusChart) statusChart.destroy();
+      statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: ['مخزن محسن (متاح/شحن)', 'مخزن محمود (متاح/شحن)', 'تم البيع'],
+          datasets: [{
+            data: hasData ? data : [1],
+            backgroundColor: hasData ? ['#10b981', '#0ea5e9', '#a855f7'] : ['#1f2937'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false, cutout: '68%',
+          plugins: { legend: { position: 'bottom', labels: { color: '#d1d5db', font: { family: 'Cairo', size: 11 }, padding: 12 } } }
+        }
+      });
+    }
+
+    function renderInventory() {
+      const isOperator = currentUser && currentUser.role === 'operator';
+      const visibleAll = getVisibleWatches();
+
+      // Update Operator Mini Dashboard counts
+      if (isOperator) {
+        const opTotal = visibleAll.length;
+        const opArrived = visibleAll.filter(w => w.status === 'arrived').length;
+        const opTransit = visibleAll.filter(w => w.status === 'transit').length;
+        const opSold = visibleAll.filter(w => w.status === 'sold').length;
+        document.getElementById('op-total').textContent = opTotal;
+        document.getElementById('op-arrived').textContent = opArrived;
+        document.getElementById('op-transit').textContent = opTransit;
+        document.getElementById('op-sold').textContent = opSold;
+      }
+
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const filterStatus = document.getElementById('filter-status').value;
+      const filterWh = document.getElementById('filter-warehouse').value;
+      const filterPartnerEl = document.getElementById('filter-partner');
+      const filterPartner = filterPartnerEl ? filterPartnerEl.value : 'all';
+      const filterTimeEl = document.getElementById('filter-time');
+      const filterTime = filterTimeEl ? filterTimeEl.value : 'all';
+      const filterPriceEl = document.getElementById('filter-price');
+      const filterPrice = filterPriceEl ? filterPriceEl.value : 'default';
+
+      const now = Date.now();
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+
+      let filtered = visibleAll.filter(w => {
+        const matchQuery = !query ||
+          (w.code || '').toLowerCase().includes(query) ||
+          (w.model || '').toLowerCase().includes(query) ||
+          (w.shipment || '').toLowerCase().includes(query);
+        const matchStatus = filterStatus === 'all' || w.status === filterStatus;
+        const matchWh = filterWh === 'all' || (w.warehouse || 'مخزن محسن') === filterWh;
+        let matchPartner = true;
+        if (filterPartner !== 'all') {
+          const effPid = w.partnerId || (((w.model || '').includes('بوستيف') || (w.model || '').toLowerCase().includes('positif')) ? 'u_partner' : 'u_owner');
+          matchPartner = effPid === filterPartner;
+        }
+        let matchTime = true;
+        const ts = Number(w.createdAt || 0);
+        if (filterTime === 'today') matchTime = ts >= startOfToday.getTime();
+        else if (filterTime === 'week') matchTime = (now - ts) <= 7 * 24 * 60 * 60 * 1000;
+        else if (filterTime === 'month') matchTime = (now - ts) <= 30 * 24 * 60 * 60 * 1000;
+        else if (filterTime === 'year') matchTime = (now - ts) <= 365 * 24 * 60 * 60 * 1000;
+
+        return matchQuery && matchStatus && matchWh && matchPartner && matchTime;
+      });
+
+      if (filterPrice === 'price-asc') {
+        filtered.sort((a, b) => Number(a.status === 'sold' ? a.salePrice : (a.sellPrice || 0)) - Number(b.status === 'sold' ? b.salePrice : (b.sellPrice || 0)));
+      } else if (filterPrice === 'price-desc') {
+        filtered.sort((a, b) => Number(b.status === 'sold' ? b.salePrice : (b.sellPrice || 0)) - Number(a.status === 'sold' ? a.salePrice : (a.sellPrice || 0)));
+      } else {
+        filtered.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      }
+
+      const tbody = document.getElementById('inventory-table-body');
+      const emptyEl = document.getElementById('inventory-empty');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map(w => {
+        const st = STATUS_MAP[w.status] || STATUS_MAP.arrived;
+        const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+        const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
+        const expectedProfit = sell - totalCost - Number(w.saleFee || 0);
+        const wh = w.warehouse || 'مخزن محسن';
+        const isMohsen = wh === 'مخزن محسن';
+        return `
+          <tr class="hover:bg-gray-800/40 transition-colors">
+            <td class="px-4 py-3 font-mono text-xs text-amber-400 font-bold whitespace-nowrap">${w.code}</td>
+            <td class="px-4 py-3 text-white font-semibold whitespace-nowrap">${w.model}</td>
+            <td class="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">${w.shipment || '-'}</td>
+            ${!isOperator ? `
+            <td class="px-4 py-3 whitespace-nowrap price-col">
+              <div class="text-amber-300 font-bold">${formatMoney(totalCost)} ج.م</div>
+              ${w.packaging > 0 ? `<div class="text-[10px] text-gray-500">(${w.cost} + ${w.packaging} علبة)</div>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-emerald-400 font-bold price-col">${formatMoney(sell)} ج.م</td>
+            <td class="px-4 py-3 whitespace-nowrap font-bold price-col ${expectedProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${formatMoney(expectedProfit)} ج.م</td>
+            ` : ''}
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="text-amber-300 font-bold">${formatMoney(totalCost)} ج.م</div>
+              ${w.packaging > 0 ? `<div class="text-[10px] text-gray-500">(${w.cost} + ${w.packaging} علبة)</div>` : ''}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-emerald-400 font-bold">${formatMoney(sell)} ج.م</td>
+            <td class="px-4 py-3 whitespace-nowrap font-bold ${expectedProfit >= 0 ? 'text-emerald-300' : 'text-rose-400'}">${formatMoney(expectedProfit)} ج.م</td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <button onclick="toggleWarehouse('${w.id}')" title="اضغط للنقل بين مخزن محسن ومخزن محمود" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold border transition-all ${isMohsen ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30 hover:bg-emerald-500/25' : 'bg-sky-500/15 text-sky-300 border-sky-500/30 hover:bg-sky-500/25'}">
+                <i class="fa-solid fa-right-left text-[10px]"></i> ${wh}
+              </button>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <span class="inline-flex px-2.5 py-1 rounded-full text-xs font-bold border ${st.bg} ${st.text} ${st.border}">${st.label}</span>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="flex items-center justify-center gap-1.5">
+                ${w.status === 'transit' ? `<button onclick="markArrived('${w.id}')" class="px-2 py-1 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/30 text-xs font-bold">وصلت</button>` : ''}
+                ${w.status !== 'sold' ? `<button onclick="openSellModal('${w.id}')" class="px-2 py-1 rounded-lg bg-purple-500/15 hover:bg-purple-500/30 text-purple-300 border border-purple-500/30 text-xs font-bold">بيع</button>` : ''}
+                <button onclick="openWatchModal('${w.id}')" title="تعديل" class="p-1.5 rounded-lg bg-gray-800 hover:bg-gray-700 text-gray-300 border border-gray-700"><i class="fa-solid fa-pen text-xs"></i></button>
+                <button onclick="deleteWatch('${w.id}')" title="حذف" class="p-1.5 rounded-lg bg-rose-500/10 hover:bg-rose-500/25 text-rose-400 border border-rose-500/20"><i class="fa-solid fa-trash text-xs"></i></button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function toggleWarehouse(id) {
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      w.warehouse = (w.warehouse === 'مخزن محمود') ? 'مخزن محسن' : 'مخزن محمود';
+      showToast(`تم نقل ${w.code} إلى ${w.warehouse}`);
+      saveData();
+    }
+
+    function populateModelDropdown(selectedName = null) {
+      const sel = document.getElementById('watch-model');
+      sel.innerHTML = state.settings.catalog.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      if (selectedName && state.settings.catalog.some(m => m.name === selectedName)) {
+        sel.value = selectedName;
+      }
+    }
+
+    function onModelChange() {
+      const modelName = document.getElementById('watch-model').value;
+      const item = state.settings.catalog.find(m => m.name === modelName);
+      if (item) {
+        document.getElementById('watch-cost').value = item.buyPrice;
+        document.getElementById('watch-sell-price').value = item.sellPrice;
+      }
+      // Auto-select uncle (u_partner) for all Positif watches
+      const watchPartnerSel = document.getElementById('watch-partner');
+      if (watchPartnerSel && ((modelName || '').includes('بوستيف') || (modelName || '').toLowerCase().includes('positif'))) {
+        if (state.users.some(u => u.id === 'u_partner')) watchPartnerSel.value = 'u_partner';
+      }
+      if (!document.getElementById('watch-id').value) generateWatchCode();
+    }
+
+    function openWatchModal(id = null) {
+      const modal = document.getElementById('watch-modal');
+      document.getElementById('watch-form').reset();
+      document.getElementById('watch-id').value = id || '';
+      document.getElementById('watch-box-cost-badge').textContent = `+${state.settings.boxCost} ج.م`;
+      populateModelDropdown();
+      populatePartnerSelects();
+
+      if (id) {
+        const w = state.watches.find(x => x.id === id);
+        if (!w) return;
+        document.getElementById('watch-modal-title').textContent = `تعديل ساعة (${w.code})`;
+        populateModelDropdown(w.model);
+        const effPid = w.partnerId || (((w.model || '').includes('بوستيف') || (w.model || '').toLowerCase().includes('positif')) ? 'u_partner' : 'u_owner');
+        populatePartnerSelects(effPid);
+        document.getElementById('watch-code').value = w.code;
+        document.getElementById('watch-shipment').value = w.shipment || '';
+        document.getElementById('watch-cost').value = w.cost;
+        document.getElementById('watch-sell-price').value = w.sellPrice || 0;
+        document.getElementById('watch-has-box').checked = Number(w.packaging || 0) > 0;
+        document.getElementById('watch-status').value = w.status;
+        document.getElementById('watch-warehouse').value = w.warehouse || 'مخزن محسن';
+        document.getElementById('watch-notes').value = w.notes || '';
+      } else {
+        document.getElementById('watch-modal-title').textContent = 'إضافة ساعة جديدة';
+        document.getElementById('watch-has-box').checked = false;
+        onModelChange();
+      }
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function generateWatchCode() {
+      const modelName = document.getElementById('watch-model').value;
+      const item = state.settings.catalog.find(m => m.name === modelName);
+      const prefix = (item && item.prefix) ? item.prefix : 'HYD';
+      const nextNum = 1001 + state.watches.length;
+      document.getElementById('watch-code').value = `${prefix}-${nextNum}`;
+    }
+
+    function saveWatch(e) {
+      e.preventDefault();
+      const id = document.getElementById('watch-id').value;
+      const hasBox = document.getElementById('watch-has-box').checked;
+      const payload = {
+        code: document.getElementById('watch-code').value.trim().toUpperCase(),
+        model: document.getElementById('watch-model').value,
+        shipment: document.getElementById('watch-shipment').value.trim(),
+        cost: Number(document.getElementById('watch-cost').value || 0),
+        sellPrice: Number(document.getElementById('watch-sell-price').value || 0),
+        packaging: hasBox ? Number(state.settings.boxCost || 35) : 0,
+        status: document.getElementById('watch-status').value,
+        warehouse: document.getElementById('watch-warehouse').value,
+        partnerId: document.getElementById('watch-partner').value || 'u_owner',
+        notes: document.getElementById('watch-notes').value.trim()
+      };
+      if (id) {
+        const idx = state.watches.findIndex(x => x.id === id);
+        if (idx !== -1) state.watches[idx] = { ...state.watches[idx], ...payload };
+        showToast('تم تحديث بيانات الساعة بنجاح');
+      } else {
+        state.watches.push({ id: 'w_' + Date.now(), ...payload, salePrice: 0, saleFee: 0, createdAt: Date.now() });
+        showToast('تمت إضافة الساعة بنجاح');
+      }
+      closeWatchModal();
+      saveData();
+    }
+
+    // Sell Modal with Channel Choice
+    function openSellModal(id) {
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('sell-watch-id').value = id;
+      document.getElementById('sell-watch-code').textContent = `${w.code} - ${w.model}`;
+      const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+      document.getElementById('sell-watch-cost').textContent = `${formatMoney(totalCost)} ج.م`;
+      document.getElementById('sell-price').value = w.sellPrice || '';
+      document.getElementById('noon-pct-label').textContent = state.settings.noonPct;
+      setSaleChannel('direct');
+      document.getElementById('sell-modal').classList.remove('hidden');
+      document.getElementById('sell-modal').classList.add('flex');
+    }
+
+    function setSaleChannel(ch) {
+      currentSaleChannel = ch;
+      const dBtn = document.getElementById('channel-direct-btn');
+      const nBtn = document.getElementById('channel-noon-btn');
+      if (ch === 'direct') {
+        dBtn.className = 'py-2 rounded-xl border text-xs font-bold bg-emerald-500/20 border-emerald-500/50 text-emerald-300';
+        nBtn.className = 'py-2 rounded-xl border text-xs font-bold bg-gray-900 border-gray-700 text-gray-300';
+        document.getElementById('sell-fee').value = 0;
+      } else {
+        nBtn.className = 'py-2 rounded-xl border text-xs font-bold bg-amber-500/20 border-amber-500/50 text-amber-300';
+        dBtn.className = 'py-2 rounded-xl border text-xs font-bold bg-gray-900 border-gray-700 text-gray-300';
+      }
+      updateSalePreview(true);
+    }
+
+    function updateSalePreview(recalcFee = false) {
+      const id = document.getElementById('sell-watch-id').value;
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      const price = Number(document.getElementById('sell-price').value || 0);
+      if (recalcFee && currentSaleChannel === 'noon') {
+        document.getElementById('sell-fee').value = Math.round(price * (Number(state.settings.noonPct || 30) / 100));
+      }
+      const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+      const fee = Number(document.getElementById('sell-fee').value || 0);
+      const profit = price - totalCost - fee;
+      const el = document.getElementById('sell-profit-preview');
+      el.textContent = `${formatMoney(profit)} ج.م`;
+      el.className = `text-lg font-extrabold ${profit >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+    }
+
+    // Settings Modal
+    function openSettingsModal() {
+      document.getElementById('setting-box-cost').value = state.settings.boxCost;
+      document.getElementById('setting-noon-pct').value = state.settings.noonPct;
+      renderSettingsCatalog();
+      renderSettingsUsers();
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+
+    function renderSettingsUsers() {
+      const list = document.getElementById('settings-users-list');
+      if (!list) return;
+      list.innerHTML = state.users.map((u, idx) => {
+        const r = ROLE_LABELS[u.role] || ROLE_LABELS.operator;
+        const showPaid = u.role === 'partner';
+        return `
+          <div class="grid grid-cols-12 gap-2 items-center bg-gray-900/90 border border-gray-800 rounded-xl p-2.5">
+            <div class="col-span-4 text-xs font-bold text-white truncate">${u.name}</div>
+            <div class="col-span-2 text-[10px] font-bold ${r.color} truncate">${r.label}</div>
+            <div class="col-span-3">
+              ${showPaid
+                ? `<input type="number" min="0" value="${u.paidTotal || 0}" data-uidx="${idx}" class="user-paid-input w-full bg-gray-950 border border-emerald-500/40 rounded-lg px-2 py-1 text-xs text-emerald-400 font-bold text-center" placeholder="المدفوع شامل التوصيل" title="المبلغ اللي دفعه شامل التوصيل (ج.م)" />`
+                : `<div class="text-[10px] text-gray-600 text-center">-</div>`}
+            </div>
+            <div class="col-span-2">
+              <input type="text" value="${u.pin}" data-uidx="${idx}" class="user-pin-input w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 text-xs text-amber-400 font-mono text-center" title="كود الدخول" />
+            </div>
+            <div class="col-span-1 text-center">
+              ${u.role !== 'owner' || state.users.filter(x => x.role === 'owner').length > 1
+                ? `<button type="button" onclick="removeUser(${idx})" class="text-gray-500 hover:text-rose-400"><i class="fa-solid fa-trash text-xs"></i></button>`
+                : `<i class="fa-solid fa-lock text-gray-600 text-xs"></i>`}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function addNewUser() {
+      const name = document.getElementById('new-user-name').value.trim();
+      const role = document.getElementById('new-user-role').value;
+      const pin = document.getElementById('new-user-pin').value.trim();
+      if (!name || !pin) return showToast('اكتب الاسم وكود الدخول', 'error');
+      state.users.push({ id: 'u_' + Date.now(), name, role, pin });
+      document.getElementById('new-user-name').value = '';
+      document.getElementById('new-user-pin').value = '';
+      renderSettingsUsers();
+      populateLoginUsers();
+      saveData();
+      showToast('تمت إضافة المستخدم بنجاح');
+    }
+
+    function removeUser(idx) {
+      state.users.splice(idx, 1);
+      renderSettingsUsers();
+      populateLoginUsers();
+      saveData();
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
+    }
+
+    function renderSettingsCatalog() {
+      const list = document.getElementById('settings-catalog-list');
+      list.innerHTML = state.settings.catalog.map((m, idx) => `
+        <div class="grid grid-cols-12 gap-2 items-center bg-gray-900/90 border border-gray-800 rounded-xl p-2.5">
+          <div class="col-span-5 sm:col-span-6 text-xs font-bold text-white truncate">${m.name}</div>
+          <div class="col-span-3 sm:col-span-2">
+            <input type="number" min="0" value="${m.buyPrice}" data-idx="${idx}" data-field="buyPrice" class="cat-input w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 text-xs text-amber-300 font-bold" title="سعر الشراء" />
+          </div>
+          <div class="col-span-3 sm:col-span-3">
+            <input type="number" min="0" value="${m.sellPrice}" data-idx="${idx}" data-field="sellPrice" class="cat-input w-full bg-gray-950 border border-gray-700 rounded-lg px-2 py-1 text-xs text-emerald-400 font-bold" title="سعر البيع المقترح" />
+          </div>
+          <div class="col-span-1 text-center">
+            <button type="button" onclick="removeCatalogModel(${idx})" class="text-gray-500 hover:text-rose-400"><i class="fa-solid fa-trash text-xs"></i></button>
+          </div>
+        </div>`).join('');
+    }
+
+    function addCatalogModel() {
+      const name = document.getElementById('new-model-name').value.trim();
+      const buyPrice = Number(document.getElementById('new-model-buy').value || 0);
+      const sellPrice = Number(document.getElementById('new-model-sell').value || 0);
+      if (!name) return showToast('اكتب اسم الموديل الأول', 'error');
+      const prefix = name.replace(/[^A-Za-z]/g, '').slice(0, 2).toUpperCase() || 'HY';
+      state.settings.catalog.push({ name, prefix, buyPrice, sellPrice });
+      document.getElementById('new-model-name').value = '';
+      document.getElementById('new-model-buy').value = '';
+      document.getElementById('new-model-sell').value = '';
+      renderSettingsCatalog();
+      showToast('تمت إضافة الموديل للكتالوج');
+    }
+
+    function removeCatalogModel(idx) {
+      if (state.settings.catalog.length <= 1) return showToast('لازم يكون فيه موديل واحد على الأقل', 'error');
+      state.settings.catalog.splice(idx, 1);
+      renderSettingsCatalog();
+    }
+
+    function saveSettings() {
+      state.settings.boxCost = Number(document.getElementById('setting-box-cost').value || 35);
+      state.settings.noonPct = Number(document.getElementById('setting-noon-pct').value || 30);
+      document.querySelectorAll('.cat-input').forEach(inp => {
+        const idx = Number(inp.dataset.idx);
+        const field = inp.dataset.field;
+        if (state.settings.catalog[idx]) state.settings.catalog[idx][field] = Number(inp.value || 0);
+      });
+      document.querySelectorAll('.user-pin-input').forEach(inp => {
+        const idx = Number(inp.dataset.uidx);
+        if (state.users[idx] && inp.value.trim()) state.users[idx].pin = inp.value.trim();
+      });
+      document.querySelectorAll('.user-paid-input').forEach(inp => {
+        const idx = Number(inp.dataset.uidx);
+        if (state.users[idx]) state.users[idx].paidTotal = Number(inp.value || 0);
+      });
+      populateLoginUsers();
+      populatePartnerSelects();
+      closeSettingsModal();
+      saveData();
+      showToast('تم حفظ الإعدادات والأكواد الجديدة بنجاح');
+    }
+
+    // Export CSV with Warehouse
+    function exportCSV() {
+      const headers = ['الكود', 'الموديل', 'رقم الشحنة', 'سعر الشراء', 'علبة وشنطة', 'سعر البيع', 'المخزن', 'الحالة', 'عمولات', 'ملاحظات'];
+      const rows = state.watches.map(w => [
+        w.code, w.model, w.shipment || '', w.cost, w.packaging || 0, w.status === 'sold' ? w.salePrice : (w.sellPrice || 0),
+        w.warehouse || 'مخزن محسن', (STATUS_MAP[w.status] || {}).label || w.status, w.saleFee || 0, (w.notes || '').replace(/,/g, ' ')
+      ]);
+      const csv = '\uFEFF' + [headers, ...rows].map(r => r.join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `haidara-inventory-${new Date().toISOString().split('T')[0]}.csv`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('تم تصدير جدول الساعات (CSV)');
+    }
+
+    function importJSON(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (Array.isArray(parsed.watches)) {
+            state = { watches: parsed.watches, expenses: parsed.expenses || [] };
+            saveData();
+            closeBackupModal();
+            showToast('تم استيراد البيانات بنجاح!');
+          } else {
+            showToast('ملف غير صالح', 'error');
+          }
+        } catch {
+          showToast('خطأ في قراءة الملف', 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    function resetAllData() {
+      state = { watches: [], expenses: [] };
+      saveData();
+      closeBackupModal();
+      showToast('تم مسح جميع البيانات', 'info');
+    }
+
+    // Boot
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      renderAll();
+      // Pull latest cloud data immediately and auto-sync every 15 seconds
+      loadFromCloud(true);
+      setInterval(() => loadFromCloud(true), 15000);
+    });
+  </script>
+</body>
+</html>

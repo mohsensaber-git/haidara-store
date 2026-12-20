@@ -1122,6 +1122,23 @@
     </div>
   </div>
 
+  <!-- ===================== CONFIRM DELETE MODAL ===================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-sm p-5 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center badge-danger">
+        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold" id="confirm-modal-title">تأكيد الحذف</h3>
+        <p class="text-xs mt-1.5" style="color: var(--text-secondary);" id="confirm-modal-msg">هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذا الإجراء.</p>
+      </div>
+      <div class="flex items-center justify-center gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="btn-secondary flex-1 py-2 rounded-lg text-sm font-semibold" id="confirm-modal-cancel">لا، إلغاء</button>
+        <button type="button" onclick="executeConfirmAction()" class="flex-1 py-2 rounded-lg text-sm font-semibold" style="background-color: var(--danger); color: #fff;" id="confirm-modal-yes">نعم، حذف</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ===================== APPLICATION SCRIPT ===================== -->
   <script>
     const STORAGE_KEY = 'haidara_watches_db_v3';
@@ -1565,9 +1582,7 @@
     };
 
     const DEFAULT_USERS = [
-      { id: 'u_owner', firstName: 'محسن', lastName: '(المالك)', name: 'محسن (المالك)', email: 'admin@haidara.com', passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role: 'owner', status: 'approved', paidTotal: 0 },
-      { id: 'u_partner', firstName: 'خالك', lastName: '(الشريك)', name: 'خالك (الشريك)', email: 'partner@haidara.com', passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role: 'partner', status: 'approved', paidTotal: 0 },
-      { id: 'u_mahmoud', firstName: 'محمود', lastName: '(المخزن)', name: 'محمود (المخزن)', email: 'mahmoud@haidara.com', passwordHash: '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92', role: 'operator', status: 'approved', paidTotal: 0 }
+      { id: 'u_owner', firstName: 'محسن', lastName: 'صابر', name: 'محسن صابر', email: 'mohsensaberuuuu@gmail.com', passwordHash: 'f0365143b5e2e5c1a04a5a95d1e5b4158086575f44198605e82450539d4349c7', role: 'owner', status: 'approved', paidTotal: 0 }
     ];
 
     let state = {
@@ -1582,7 +1597,32 @@
     let statusChart = null;
     let currentSaleChannel = 'direct';
 
-    // ====== SECURITY & HASHING ======
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal(msg, onConfirm) {
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal-title').textContent = currentLang === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete';
+      document.getElementById('confirm-modal-msg').textContent = msg || (currentLang === 'ar' ? 'هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذا الإجراء.' : 'Are you sure you want to delete this item?');
+      document.getElementById('confirm-modal-cancel').textContent = currentLang === 'ar' ? 'لا، إلغاء' : 'No, Cancel';
+      document.getElementById('confirm-modal-yes').textContent = currentLang === 'ar' ? 'نعم، حذف' : 'Yes, Delete';
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeConfirmAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
     async function hashPassword(str) {
       try {
         if (window.crypto && window.crypto.subtle) {
@@ -1591,6 +1631,7 @@
         }
       } catch (e) {}
       if (str === '123456') return '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+      if (str === 'modev#135790') return 'f0365143b5e2e5c1a04a5a95d1e5b4158086575f44198605e82450539d4349c7';
       let h = 0;
       for (let i = 0; i < str.length; i++) {
         h = ((h << 5) - h) + str.charCodeAt(i);
@@ -1601,44 +1642,34 @@
 
     function ensureDefaultUsers() {
       if (!Array.isArray(state.users)) state.users = [];
-      DEFAULT_USERS.forEach(def => {
-        const exists = state.users.find(u => (u.email || '').toLowerCase() === def.email.toLowerCase());
-        if (!exists) {
-          state.users.push(JSON.parse(JSON.stringify(def)));
-        } else if (!exists.passwordHash) {
-          exists.passwordHash = def.passwordHash;
-          exists.status = exists.status || 'approved';
+      // Remove legacy default admin account automatically
+      const hadLegacyAdmin = state.users.some(u => (u.email || '').toLowerCase() === 'admin@haidara.com');
+      if (hadLegacyAdmin) {
+        state.users = state.users.filter(u => (u.email || '').toLowerCase() !== 'admin@haidara.com');
+      }
+      // Ensure primary owner (محسن صابر) exists and is approved owner
+      const ownerDef = DEFAULT_USERS[0];
+      const existingOwner = state.users.find(u => (u.email || '').toLowerCase() === ownerDef.email.toLowerCase());
+      if (!existingOwner) {
+        state.users.unshift(JSON.parse(JSON.stringify(ownerDef)));
+      } else {
+        existingOwner.role = 'owner';
+        existingOwner.status = 'approved';
+      }
+      // Migrate active session if currently logged in as legacy admin
+      if (currentUser && (currentUser.email || '').toLowerCase() === 'admin@haidara.com') {
+        const primary = state.users.find(u => (u.email || '').toLowerCase() === ownerDef.email.toLowerCase());
+        if (primary) {
+          currentUser = primary;
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: primary.id, expiresAt: Date.now() + SESSION_TTL_MS }));
         }
-      });
+      }
+      if (hadLegacyAdmin) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        syncToCloud();
+      }
     }
 
-    function checkRateLimit() {
-      try {
-        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
-        if (rec.lockUntil && Date.now() < rec.lockUntil) {
-          return { blocked: true, secs: Math.ceil((rec.lockUntil - Date.now()) / 1000) };
-        }
-        return { blocked: false, count: rec.count || 0 };
-      } catch { return { blocked: false, count: 0 }; }
-    }
-
-    function recordFailedAttempt() {
-      try {
-        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
-        rec.count = (rec.count || 0) + 1;
-        if (rec.count >= MAX_ATTEMPTS) {
-          rec.lockUntil = Date.now() + LOCKOUT_MS;
-          rec.count = 0;
-        }
-        localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(rec));
-      } catch {}
-    }
-
-    function clearRateLimit() {
-      localStorage.removeItem(RATE_LIMIT_KEY);
-    }
-
-    // ====== STORAGE & CLOUD SYNC ======
     function setSyncDot(ok) {
       const dot = document.getElementById('sync-status-dot');
       if (dot) dot.style.backgroundColor = ok ? 'var(--positive)' : 'var(--danger)';
@@ -1655,6 +1686,34 @@
       } catch (e) {
         setSyncDot(false);
       }
+    }
+
+    function checkRateLimit() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
+        if (rec.lockUntil && Date.now() < rec.lockUntil) {
+          return { blocked: true, secs: Math.ceil((rec.lockUntil - Date.now()) / 1000) };
+        }
+        return { blocked: false, count: rec.count || 0 };
+      } catch (e) {
+        return { blocked: false, count: 0 };
+      }
+    }
+
+    function recordFailedAttempt() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
+        rec.count = (rec.count || 0) + 1;
+        if (rec.count >= MAX_ATTEMPTS) {
+          rec.lockUntil = Date.now() + LOCKOUT_MS;
+          rec.count = 0;
+        }
+        localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(rec));
+      } catch (e) {}
+    }
+
+    function clearRateLimit() {
+      localStorage.removeItem(RATE_LIMIT_KEY);
     }
 
     async function loadFromCloud(silent = false) {
@@ -1957,9 +2016,14 @@
 
     function clearAuditLog() {
       if (!currentUser || currentUser.role !== 'owner') return;
-      state.auditLog = [];
-      saveData();
-      showToast(currentLang === 'ar' ? 'تم مسح سجل الحركات' : 'Audit log cleared', 'info');
+      openConfirmModal(
+        currentLang === 'ar' ? 'هل أنت متأكد من مسح سجل الحركات بالكامل؟' : 'Are you sure you want to clear the entire audit log?',
+        () => {
+          state.auditLog = [];
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم مسح سجل الحركات' : 'Audit log cleared', 'info');
+        }
+      );
     }
 
     function renderAuditLog() {
@@ -2113,11 +2177,22 @@
     }
 
     function deleteUser(id) {
+      if (currentUser && currentUser.id === id) {
+        showToast(currentLang === 'ar' ? 'لا يمكنك حذف الحساب الذي تسجل الدخول به حالياً' : 'Cannot delete the currently logged-in account', 'error');
+        return;
+      }
       const u = state.users.find(x => x.id === id);
-      state.users = state.users.filter(x => x.id !== id);
-      if (u) logActivity(currentLang === 'ar' ? 'حذف مستخدم' : 'Delete User', `${u.name}`);
-      saveData();
-      showToast(currentLang === 'ar' ? 'تم حذف المستخدم' : 'User deleted', 'info');
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المستخدم "${u ? u.name : ''}" نهائياً؟` : `Are you sure you want to permanently delete "${u ? u.name : ''}"?`,
+        () => {
+          state.users = state.users.filter(x => x.id !== id);
+          if (u) logActivity(currentLang === 'ar' ? 'حذف مستخدم' : 'Delete User', `${u.name}`);
+          saveData();
+          renderUsersTab();
+          renderSettingsLists();
+          showToast(currentLang === 'ar' ? 'تم حذف المستخدم نهائياً' : 'User permanently deleted', 'info');
+        }
+      );
     }
 
     function renderPendingUsers() {
@@ -2199,9 +2274,9 @@
             <td class="px-4 py-3 text-xs" dir="ltr" style="color: var(--text-secondary);">${u.email}</td>
             <td class="px-4 py-3"><span class="text-xs font-semibold px-2 py-0.5 rounded-full badge-info">${getRoleLabel(u.role)}</span></td>
             <td class="px-4 py-3 text-center">
-              ${u.role !== 'owner'
-                ? `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-danger">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>`
-                : `<span class="text-xs" style="color: var(--text-muted);">${currentLang === 'ar' ? 'حساب أساسي' : 'Primary'}</span>`}
+              ${currentUser && u.id === currentUser.id
+                ? `<span class="text-xs" style="color: var(--text-muted);">${currentLang === 'ar' ? 'حسابك الحالي' : 'Current'}</span>`
+                : `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-danger">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>`}
             </td>
           </tr>
         `).join('');
@@ -2549,10 +2624,15 @@
 
     function deleteWatch(id) {
       const w = state.watches.find(x => x.id === id);
-      state.watches = state.watches.filter(x => x.id !== id);
-      if (w) logActivity(currentLang === 'ar' ? 'حذف منتج' : 'Delete Product', `${w.code} - ${w.model}`);
-      saveData();
-      showToast(currentLang === 'ar' ? 'تم حذف المنتج' : 'Product deleted', 'info');
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المنتج "${w ? w.code : ''}"؟` : `Are you sure you want to delete product "${w ? w.code : ''}"?`,
+        () => {
+          state.watches = state.watches.filter(x => x.id !== id);
+          if (w) logActivity(currentLang === 'ar' ? 'حذف منتج' : 'Delete Product', `${w.code} - ${w.model}`);
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم حذف المنتج' : 'Product deleted', 'info');
+        }
+      );
     }
 
     // ====== SELL MODAL ======
@@ -2644,9 +2724,15 @@
     }
     function deleteExpense(id) {
       const ex = state.expenses.find(x => x.id === id);
-      state.expenses = state.expenses.filter(x => x.id !== id);
-      if (ex) logActivity(currentLang === 'ar' ? 'حذف مصروف' : 'Delete Expense', `${ex.title}`);
-      saveData();
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المصروف "${ex ? ex.title : ''}"؟` : `Are you sure you want to delete expense "${ex ? ex.title : ''}"?`,
+        () => {
+          state.expenses = state.expenses.filter(x => x.id !== id);
+          if (ex) logActivity(currentLang === 'ar' ? 'حذف مصروف' : 'Delete Expense', `${ex.title}`);
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم حذف المصروف' : 'Expense deleted', 'info');
+        }
+      );
     }
 
     // ====== INVOICES (VISIBLE TO ALL ROLES + PDF EXPORT) ======
@@ -2696,10 +2782,15 @@
 
     function deleteInvoice(id) {
       const inv = (state.invoices || []).find(x => x.id === id);
-      state.invoices = (state.invoices || []).filter(x => x.id !== id);
-      if (inv) logActivity(currentLang === 'ar' ? 'حذف فاتورة' : 'Delete Invoice', `${inv.number}`);
-      saveData();
-      showToast(currentLang === 'ar' ? 'تم حذف الفاتورة' : 'Invoice deleted', 'info');
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف الفاتورة "${inv ? inv.number : ''}"؟` : `Are you sure you want to delete invoice "${inv ? inv.number : ''}"?`,
+        () => {
+          state.invoices = (state.invoices || []).filter(x => x.id !== id);
+          if (inv) logActivity(currentLang === 'ar' ? 'حذف فاتورة' : 'Delete Invoice', `${inv.number}`);
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم حذف الفاتورة' : 'Invoice deleted', 'info');
+        }
+      );
     }
 
     function renderInvoices() {
@@ -2875,7 +2966,9 @@
             </div>
             <div class="flex items-center gap-2">
               <span class="px-2 py-0.5 rounded-full font-semibold badge-info">${getRoleLabel(u.role)}</span>
-              ${u.role !== 'owner' ? `<button type="button" onclick="deleteUser('${u.id}'); renderSettingsLists();" class="px-2 py-1 rounded-lg badge-danger"><i class="fa-solid fa-trash"></i></button>` : ''}
+              ${currentUser && u.id === currentUser.id
+                ? `<span style="color: var(--text-muted);">${currentLang === 'ar' ? 'حسابك الحالي' : 'Current'}</span>`
+                : `<button type="button" onclick="deleteUser('${u.id}');" class="px-2 py-1 rounded-lg badge-danger"><i class="fa-solid fa-trash"></i></button>`}
             </div>
           </div>
         `).join('');
@@ -2908,8 +3001,14 @@
     }
 
     function removeCatalogModel(idx) {
-      state.settings.catalog.splice(idx, 1);
-      renderSettingsLists();
+      const m = state.settings.catalog[idx];
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف الموديل "${m ? m.name : ''}" من الكتالوج؟` : `Are you sure you want to remove "${m ? m.name : ''}" from the catalog?`,
+        () => {
+          state.settings.catalog.splice(idx, 1);
+          renderSettingsLists();
+        }
+      );
     }
 
     async function addUserFromSettings() {

@@ -1683,8 +1683,10 @@
           body: JSON.stringify(state)
         });
         setSyncDot(res.ok);
+        return res.ok;
       } catch (e) {
         setSyncDot(false);
+        return false;
       }
     }
 
@@ -1722,14 +1724,16 @@
         if (!res.ok) { setSyncDot(false); return; }
         const parsed = await res.json();
         setSyncDot(true);
-        if (parsed && (Array.isArray(parsed.watches) || parsed.settings)) {
+        if (parsed && typeof parsed === 'object') {
+          const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+          const cloudUsers = toArr(parsed.users);
           state = {
             settings: parsed.settings || state.settings,
-            users: (Array.isArray(parsed.users) && parsed.users.length > 0) ? parsed.users : state.users,
-            watches: Array.isArray(parsed.watches) ? parsed.watches : state.watches,
-            expenses: Array.isArray(parsed.expenses) ? parsed.expenses : state.expenses,
-            invoices: Array.isArray(parsed.invoices) ? parsed.invoices : state.invoices,
-            auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : (state.auditLog || [])
+            users: cloudUsers.length > 0 ? cloudUsers : state.users,
+            watches: toArr(parsed.watches),
+            expenses: toArr(parsed.expenses),
+            invoices: toArr(parsed.invoices),
+            auditLog: toArr(parsed.auditLog)
           };
           ensureDefaultUsers();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1856,6 +1860,9 @@
         errEl.classList.remove('hidden');
         return;
       }
+
+      // Always pull latest cloud data before adding a new registration request
+      await loadFromCloud(true);
       ensureDefaultUsers();
       if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
         errEl.textContent = currentLang === 'ar' ? 'هذا البريد الإلكتروني مسجل بالفعل!' : 'Email already registered!';
@@ -1876,8 +1883,14 @@
         paidTotal: 0,
         createdAt: Date.now()
       });
-      await syncToCloud();
+
+      const ok = await syncToCloud();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!ok) {
+        errEl.textContent = currentLang === 'ar' ? 'تعذر إرسال الطلب إلى قاعدة البيانات. تحقق من الاتصال أو قواعد Firebase.' : 'Failed to send request to database.';
+        errEl.classList.remove('hidden');
+        return;
+      }
 
       document.getElementById('register-form').reset();
       okEl.textContent = currentLang === 'ar'

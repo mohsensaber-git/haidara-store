@@ -236,7 +236,12 @@
 
           <div>
             <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="password_label">كلمة المرور *</label>
-            <input type="password" id="login-password" required placeholder="••••••••" dir="ltr" class="app-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+            <div class="relative">
+              <input type="password" id="login-password" required placeholder="••••••••" dir="ltr" class="app-input w-full rounded-lg px-3.5 py-2.5 pr-10 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('login-password', this)" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute inset-y-0 right-0 px-3 flex items-center" style="color: var(--text-muted);">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
           </div>
 
           <p id="login-error" class="hidden text-xs font-semibold text-center badge-danger rounded-lg py-2.5 px-3"></p>
@@ -281,12 +286,22 @@
 
           <div>
             <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="password_min_label">كلمة المرور (6 أحرف على الأقل) *</label>
-            <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+            <div class="relative">
+              <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 pr-10 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-password', this)" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute inset-y-0 right-0 px-3 flex items-center" style="color: var(--text-muted);">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
           </div>
 
           <div>
             <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="confirm_password_label">تأكيد كلمة المرور *</label>
-            <input type="password" id="reg-confirm-password" required minlength="6" data-i18n-placeholder="confirm_password_ph" placeholder="أعد كتابة كلمة المرور" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+            <div class="relative">
+              <input type="password" id="reg-confirm-password" required minlength="6" data-i18n-placeholder="confirm_password_ph" placeholder="أعد كتابة كلمة المرور" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 pr-10 text-sm" />
+              <button type="button" onclick="togglePasswordVisibility('reg-confirm-password', this)" aria-label="إظهار أو إخفاء كلمة المرور" class="absolute inset-y-0 right-0 px-3 flex items-center" style="color: var(--text-muted);">
+                <i class="fa-solid fa-eye text-xs"></i>
+              </button>
+            </div>
           </div>
 
           <p id="reg-error" class="hidden text-xs font-semibold text-center badge-danger rounded-lg py-2 px-3"></p>
@@ -1591,7 +1606,8 @@
       watches: [],
       expenses: [],
       invoices: [],
-      auditLog: []
+      auditLog: [],
+      errorLog: []
     };
     let currentUser = null;
     let statusChart = null;
@@ -1778,6 +1794,17 @@
     }
 
     // ====== AUTH ======
+    function togglePasswordVisibility(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isHidden = input.type === 'password';
+      input.type = isHidden ? 'text' : 'password';
+      const icon = btn.querySelector('i');
+      if (icon) {
+        icon.className = isHidden ? 'fa-solid fa-eye-slash text-xs' : 'fa-solid fa-eye text-xs';
+      }
+    }
+
     function switchAuthTab(tab) {
       const isLogin = tab === 'login';
       document.getElementById('login-form').classList.toggle('hidden', !isLogin);
@@ -3145,6 +3172,37 @@
       loadData();
       applyTheme(currentTheme);
       applyLang(currentLang);
+
+      // Error Monitoring (Step 8) — captures runtime JS errors silently
+      window.addEventListener('error', (ev) => {
+        try {
+          if (!Array.isArray(state.errorLog)) state.errorLog = [];
+          state.errorLog.unshift({
+            id: 'err_' + Date.now(),
+            user: currentUser ? currentUser.name : 'Guest',
+            msg: ev.message || 'Unknown error',
+            src: `${ev.filename || ''}:${ev.lineno || 0}`,
+            ts: Date.now()
+          });
+          if (state.errorLog.length > 100) state.errorLog = state.errorLog.slice(0, 100);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        try {
+          if (!Array.isArray(state.errorLog)) state.errorLog = [];
+          state.errorLog.unshift({
+            id: 'rej_' + Date.now(),
+            user: currentUser ? currentUser.name : 'Guest',
+            msg: String(ev.reason || 'Unhandled Promise Rejection'),
+            src: 'Promise',
+            ts: Date.now()
+          });
+          if (state.errorLog.length > 100) state.errorLog = state.errorLog.slice(0, 100);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      });
+
       // Auto-restore saved session if valid (30 days)
       try {
         const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');

@@ -1,0 +1,3201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>متجر حيدرة - إدارة المخزن والحسابات</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: IBM Plex Sans Arabic + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root, [data-theme="light"] {
+      --bg-main: #F5F6F8;
+      --bg-surface: #FFFFFF;
+      --bg-elevated: #ECEFF3;
+      --bg-input: #FFFFFF;
+      --border: #DCE1E8;
+      --text-primary: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --accent: #0E6B7B;
+      --accent-hover: #0B5663;
+      --accent-soft: #E6F2F4;
+      --accent-text: #FFFFFF;
+      --positive: #15803D;
+      --positive-soft: #ECFDF5;
+      --positive-border: #BBF7D0;
+      --warning: #B45309;
+      --warning-soft: #FFFBEB;
+      --warning-border: #FDE68A;
+      --danger: #B91C1C;
+      --danger-soft: #FEF2F2;
+      --danger-border: #FECACA;
+      --sold: #6D28D9;
+      --sold-soft: #F5F3FF;
+      --sold-border: #DDD6FE;
+      --info: #0369A1;
+      --info-soft: #F0F9FF;
+      --info-border: #BAE6FD;
+      --overlay: rgba(17, 24, 39, 0.45);
+    }
+
+    [data-theme="dark"] {
+      --bg-main: #0F1419;
+      --bg-surface: #171E26;
+      --bg-elevated: #1F2933;
+      --bg-input: #121820;
+      --border: #283340;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --accent: #38A3B5;
+      --accent-hover: #4DB4C5;
+      --accent-soft: rgba(56, 163, 181, 0.14);
+      --accent-text: #0A141A;
+      --positive: #22C55E;
+      --positive-soft: rgba(34, 197, 94, 0.12);
+      --positive-border: rgba(34, 197, 94, 0.28);
+      --warning: #F59E0B;
+      --warning-soft: rgba(245, 158, 11, 0.12);
+      --warning-border: rgba(245, 158, 11, 0.28);
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.12);
+      --danger-border: rgba(248, 113, 113, 0.28);
+      --sold: #A78BFA;
+      --sold-soft: rgba(167, 139, 250, 0.12);
+      --sold-border: rgba(167, 139, 250, 0.28);
+      --info: #38BDF8;
+      --info-soft: rgba(56, 189, 248, 0.12);
+      --info-border: rgba(56, 189, 248, 0.28);
+      --overlay: rgba(0, 0, 0, 0.65);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'IBM Plex Sans Arabic', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+
+    /* Flat Surface Helpers */
+    .surface-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border);
+    }
+    .surface-elevated {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+    }
+    .app-input {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: border-color 0.15s ease;
+    }
+    .app-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .app-input::placeholder {
+      color: var(--text-muted);
+    }
+    .btn-primary {
+      background-color: var(--accent);
+      color: var(--accent-text);
+      transition: background-color 0.15s ease;
+    }
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+    }
+    .btn-secondary {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: opacity 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-secondary:hover {
+      border-color: var(--text-muted);
+    }
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--text-secondary);
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+    .btn-ghost:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+    .nav-btn-active {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      border: 1px solid var(--accent);
+    }
+    .nav-btn-inactive {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+    }
+    .nav-btn-inactive:hover {
+      background-color: var(--bg-elevated);
+      color: var(--text-primary);
+    }
+
+    /* Status Badges */
+    .badge-arrived { background-color: var(--positive-soft); color: var(--positive); border: 1px solid var(--positive-border); }
+    .badge-transit { background-color: var(--warning-soft); color: var(--warning); border: 1px solid var(--warning-border); }
+    .badge-sold { background-color: var(--sold-soft); color: var(--sold); border: 1px solid var(--sold-border); }
+    .badge-danger { background-color: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger-border); }
+    .badge-info { background-color: var(--info-soft); color: var(--info); border: 1px solid var(--info-border); }
+
+    /* Table Styles */
+    .flat-table thead tr {
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      color: var(--text-secondary);
+    }
+    .flat-table tbody tr {
+      border-bottom: 1px solid var(--border);
+    }
+    .flat-table tbody tr:last-child {
+      border-bottom: none;
+    }
+    .flat-table tbody tr:hover {
+      background-color: var(--bg-main);
+    }
+
+    /* Modal Overlay */
+    .modal-overlay {
+      background-color: var(--overlay);
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:w-80 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- ===================== LOGIN / REGISTER OVERLAY SCREEN ===================== -->
+  <div id="login-screen" class="fixed inset-0 z-40 flex items-center justify-center p-4 overflow-y-auto" style="background-color: var(--bg-main);">
+    <div class="w-full max-w-md my-auto space-y-4">
+      <!-- Top Controls on Login Screen (Theme & Lang) -->
+      <div class="flex items-center justify-end gap-2">
+        <button type="button" onclick="toggleLang()" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5">
+          <i class="fa-solid fa-globe text-[11px]"></i>
+          <span class="lang-toggle-label">EN</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" class="btn-secondary rounded-lg px-2.5 py-1.5 text-xs font-semibold flex items-center gap-1.5" title="تبديل المظهر">
+          <i class="theme-toggle-icon fa-solid fa-moon text-[11px]"></i>
+        </button>
+      </div>
+
+      <div class="surface-card rounded-2xl w-full p-6 sm:p-8">
+        <div class="text-center mb-6">
+          <div class="w-14 h-14 rounded-xl mx-auto mb-3 p-2 flex items-center justify-center" style="background-color: #F6F3ED; border: 1px solid var(--border);">
+            <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+              <path d="M58 14 C72 34, 78 58, 66 78 C54 70, 44 68, 36 74 C52 54, 60 36, 58 14 Z" fill="#0E6B7B"/>
+              <path d="M22 46 C34 36, 52 38, 54 46 C44 48, 34 62, 34 78 C34 94, 58 102, 86 82 C68 108, 34 114, 24 90 C16 70, 26 52, 42 46 C34 44, 26 48, 22 46 Z" fill="#0E6B7B"/>
+              <path d="M16 72 C24 94, 68 96, 98 66 C106 58, 102 44, 88 38 C98 46, 96 58, 84 68 C58 88, 26 84, 16 72 Z" fill="#15803D" opacity="0.9"/>
+            </svg>
+          </div>
+          <h1 class="text-2xl font-bold tracking-tight" style="color: var(--text-primary);" data-i18n="brand_name">متجر حيدرة</h1>
+          <p class="text-xs font-medium mt-1" style="color: var(--text-muted);" data-i18n="brand_subtitle">نظام إدارة المخزن والحسابات</p>
+        </div>
+
+        <!-- Auth Toggle Tabs -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl mb-5 surface-elevated">
+          <button type="button" id="auth-tab-login" onclick="switchAuthTab('login')" class="nav-btn-active py-2 rounded-lg text-xs transition-all" data-i18n="auth_login_tab">تسجيل الدخول</button>
+          <button type="button" id="auth-tab-register" onclick="switchAuthTab('register')" class="nav-btn-inactive py-2 rounded-lg text-xs font-semibold transition-all" data-i18n="auth_register_tab">إنشاء حساب جديد</button>
+        </div>
+
+        <!-- LOGIN FORM -->
+        <form id="login-form" onsubmit="handleLogin(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="email_label">البريد الإلكتروني (Gmail) *</label>
+            <input type="email" id="login-email" required placeholder="example@gmail.com" dir="ltr" class="app-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="password_label">كلمة المرور *</label>
+            <input type="password" id="login-password" required placeholder="••••••••" dir="ltr" class="app-input w-full rounded-lg px-3.5 py-2.5 text-sm" />
+          </div>
+
+          <p id="login-error" class="hidden text-xs font-semibold text-center badge-danger rounded-lg py-2.5 px-3"></p>
+          <p id="login-info" class="hidden text-xs font-semibold text-center badge-transit rounded-lg py-2.5 px-3"></p>
+
+          <button type="submit" id="login-submit-btn" class="btn-primary w-full font-semibold text-sm py-2.5 rounded-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span data-i18n="login_btn">دخول إلى اللوحة</span>
+          </button>
+
+          <p class="text-[11px] text-center pt-1" style="color: var(--text-muted);">
+            <i class="fa-solid fa-shield-halved" style="color: var(--accent);"></i>
+            <span data-i18n="security_note">محمي بتشفير SHA-256 ونظام منع التخمين (Rate Limit)</span>
+          </p>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="register-form" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="first_name_label">الاسم الأول *</label>
+              <input type="text" id="reg-first-name" required minlength="2" data-i18n-placeholder="first_name_ph" placeholder="أحمد" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="last_name_label">الاسم الأخير *</label>
+              <input type="text" id="reg-last-name" required minlength="2" data-i18n-placeholder="last_name_ph" placeholder="حيدرة" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="email_label">البريد الإلكتروني (Gmail) *</label>
+            <input type="email" id="reg-email" required placeholder="name@gmail.com" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="requested_role_label">نوع الحساب المطلوب *</label>
+            <select id="reg-role" required class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold">
+              <option value="operator" data-i18n="role_operator">مخزن / مشغل</option>
+              <option value="partner" data-i18n="role_partner">شريك</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="password_min_label">كلمة المرور (6 أحرف على الأقل) *</label>
+            <input type="password" id="reg-password" required minlength="6" placeholder="••••••••" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold mb-1" style="color: var(--text-secondary);" data-i18n="confirm_password_label">تأكيد كلمة المرور *</label>
+            <input type="password" id="reg-confirm-password" required minlength="6" data-i18n-placeholder="confirm_password_ph" placeholder="أعد كتابة كلمة المرور" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+
+          <p id="reg-error" class="hidden text-xs font-semibold text-center badge-danger rounded-lg py-2 px-3"></p>
+          <p id="reg-success" class="hidden text-xs font-semibold text-center badge-arrived rounded-lg py-2.5 px-3"></p>
+
+          <button type="submit" class="btn-primary w-full font-semibold text-sm py-2.5 rounded-lg flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-plus"></i>
+            <span data-i18n="register_btn">إرسال طلب التسجيل للمالك</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30" style="background-color: var(--bg-surface); border-bottom: 1px solid var(--border);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg p-1.5 flex items-center justify-center shrink-0" style="background-color: #F6F3ED; border: 1px solid var(--border);">
+          <svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <path d="M58 14 C72 34, 78 58, 66 78 C54 70, 44 68, 36 74 C52 54, 60 36, 58 14 Z" fill="#0E6B7B"/>
+            <path d="M22 46 C34 36, 52 38, 54 46 C44 48, 34 62, 34 78 C34 94, 58 102, 86 82 C68 108, 34 114, 24 90 C16 70, 26 52, 42 46 C34 44, 26 48, 22 46 Z" fill="#0E6B7B"/>
+            <path d="M16 72 C24 94, 68 96, 98 66 C106 58, 102 44, 88 38 C98 46, 96 58, 84 68 C58 88, 26 84, 16 72 Z" fill="#15803D" opacity="0.9"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold leading-tight truncate" style="color: var(--text-primary);" data-i18n="brand_name">متجر حيدرة</h1>
+          <div class="flex items-center gap-1.5">
+            <p id="active-user-badge" class="text-[11px] font-medium truncate" style="color: var(--text-muted);" data-i18n="brand_subtitle">إدارة المخزن والحسابات</p>
+            <span id="sync-status-dot" title="حالة المزامنة مع السحابة" class="inline-block w-2 h-2 rounded-full shrink-0" style="background-color: var(--positive);"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn nav-btn-active px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span data-i18n="nav_dashboard">لوحة التحكم</span>
+        </button>
+        <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn nav-btn-inactive px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="package" class="w-4 h-4"></i>
+          <span data-i18n="nav_inventory">المخزن</span>
+        </button>
+        <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn nav-btn-inactive px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="wallet" class="w-4 h-4"></i>
+          <span data-i18n="nav_accounts">الحسابات والأرباح</span>
+        </button>
+        <button onclick="switchTab('invoices')" data-tab="invoices" class="nav-btn nav-btn-inactive px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="file-text" class="w-4 h-4"></i>
+          <span data-i18n="nav_invoices">الفواتير</span>
+        </button>
+        <button onclick="switchTab('users')" data-tab="users" id="nav-users-desktop" class="nav-btn nav-btn-inactive hidden px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          <span data-i18n="nav_users">الطلبات والمستخدمين</span>
+          <span id="nav-pending-badge-desktop" class="hidden text-[10px] font-bold px-1.5 py-0.5 rounded-full tabular-nums" style="background-color: var(--danger); color: #fff;">0</span>
+        </button>
+        <button onclick="switchTab('audit')" data-tab="audit" id="nav-audit-desktop" class="nav-btn nav-btn-inactive hidden px-3.5 py-1.5 rounded-lg text-sm transition-all flex items-center gap-2">
+          <i data-lucide="history" class="w-4 h-4"></i>
+          <span data-i18n="nav_audit">سجل الحركات</span>
+        </button>
+      </nav>
+
+      <!-- Quick Actions -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="toggleLang()" class="btn-secondary px-2 py-1.5 rounded-lg text-xs font-semibold" title="Switch Language">
+          <span class="lang-toggle-label">EN</span>
+        </button>
+        <button type="button" onclick="toggleTheme()" class="btn-secondary p-2 rounded-lg text-xs" title="تبديل المظهر">
+          <i class="theme-toggle-icon fa-solid fa-moon"></i>
+        </button>
+        <button id="btn-sync-now" onclick="loadFromCloud(false)" title="مزامنة فورية" class="btn-secondary p-2 rounded-lg text-xs" style="color: var(--positive);">
+          <i class="fa-solid fa-rotate"></i>
+        </button>
+        <button id="btn-add-watch-header" onclick="openWatchModal()" class="btn-primary font-semibold text-xs sm:text-sm px-3 py-1.5 sm:py-2 rounded-lg flex items-center gap-1.5">
+          <i class="fa-solid fa-plus"></i>
+          <span class="hidden sm:inline" data-i18n="add_product_btn">إضافة منتج</span>
+        </button>
+        <button id="btn-settings-header" onclick="openSettingsModal()" title="الإعدادات" class="btn-secondary p-2 rounded-lg text-xs">
+          <i class="fa-solid fa-gear"></i>
+        </button>
+        <button id="btn-backup-header" onclick="openBackupModal()" title="النسخ الاحتياطي" class="btn-secondary p-2 rounded-lg text-xs">
+          <i class="fa-solid fa-database"></i>
+        </button>
+        <button onclick="logout()" title="تسجيل الخروج" class="p-2 rounded-lg text-xs badge-danger">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Bar -->
+    <div class="md:hidden flex px-2 py-1.5 gap-1 overflow-x-auto" style="background-color: var(--bg-surface); border-top: 1px solid var(--border);">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn nav-btn-active flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="layout-dashboard" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_home_short">الرئيسية</span>
+      </button>
+      <button onclick="switchTab('inventory')" data-tab="inventory" class="nav-btn nav-btn-inactive flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="package" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_inventory">المخزن</span>
+      </button>
+      <button onclick="switchTab('accounts')" data-tab="accounts" class="nav-btn nav-btn-inactive flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_accounts_short">الحسابات</span>
+      </button>
+      <button onclick="switchTab('invoices')" data-tab="invoices" class="nav-btn nav-btn-inactive flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="file-text" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_invoices">الفواتير</span>
+      </button>
+      <button onclick="switchTab('users')" data-tab="users" id="nav-users-mobile" class="nav-btn nav-btn-inactive hidden flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="users" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_users_short">الطلبات</span>
+        <span id="nav-pending-badge-mobile" class="hidden text-[9px] font-bold px-1 rounded-full tabular-nums" style="background-color: var(--danger); color: #fff;">0</span>
+      </button>
+      <button onclick="switchTab('audit')" data-tab="audit" id="nav-audit-mobile" class="nav-btn nav-btn-inactive hidden flex-1 py-2 px-2 rounded-lg text-xs whitespace-nowrap transition-all flex items-center justify-center gap-1">
+        <i data-lucide="history" class="w-3.5 h-3.5"></i>
+        <span data-i18n="nav_audit_short">السجل</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ===================== DASHBOARD TAB ===================== -->
+    <section id="tab-dashboard" class="space-y-5">
+
+      <!-- PENDING USER APPROVALS PANEL (Owner Only) -->
+      <div id="pending-users-panel" class="hidden surface-card rounded-xl p-4 sm:p-5" style="border-color: var(--warning-border); background-color: var(--warning-soft);">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--warning);">
+            <i class="fa-solid fa-user-clock"></i>
+            <span data-i18n="pending_banner_title">طلبات انضمام جديدة بانتظار موافقتك</span>
+            <span id="pending-count-badge" class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background-color: var(--warning); color: #fff;">0</span>
+          </h3>
+        </div>
+        <div id="pending-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+
+      <!-- KPI Cards Grid -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="surface-card rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="kpi_total_products">إجمالي المنتجات المسجلة</span>
+            <i class="fa-solid fa-layer-group text-xs" style="color: var(--accent);"></i>
+          </div>
+          <div class="text-2xl font-bold tabular-nums" id="kpi-total">0</div>
+          <p class="text-[11px] mt-1 tabular-nums" style="color: var(--text-muted);" id="kpi-total-sub">وصلت: 0 | في الطريق: 0 | مباعة: 0</p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="warehouse_mohsen">مخزن محسن</span>
+            <i class="fa-solid fa-warehouse text-xs" style="color: var(--positive);"></i>
+          </div>
+          <div class="text-2xl font-bold tabular-nums" style="color: var(--positive);" id="kpi-mohsen">0</div>
+          <p class="text-[11px] mt-1 tabular-nums" style="color: var(--text-muted);" id="kpi-mohsen-cost">تكلفة: 0 ج.م</p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="warehouse_mahmoud">مخزن محمود</span>
+            <i class="fa-solid fa-box-archive text-xs" style="color: var(--info);"></i>
+          </div>
+          <div class="text-2xl font-bold tabular-nums" style="color: var(--info);" id="kpi-mahmoud">0</div>
+          <p class="text-[11px] mt-1 tabular-nums" style="color: var(--text-muted);" id="kpi-mahmoud-cost">تكلفة: 0 ج.م</p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4">
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="status_sold">تم البيع</span>
+            <i class="fa-solid fa-bag-shopping text-xs" style="color: var(--sold);"></i>
+          </div>
+          <div class="text-2xl font-bold tabular-nums" style="color: var(--sold);" id="kpi-sold">0</div>
+          <p class="text-[11px] mt-1 tabular-nums" style="color: var(--text-muted);" id="kpi-transit-sub">في الطريق: 0 قطعة</p>
+        </div>
+      </div>
+
+      <!-- Financial Summary Row -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div class="surface-card rounded-xl p-4 sm:p-5">
+          <span class="text-xs font-semibold" style="color: var(--text-secondary);" data-i18n="kpi_capital_title">إجمالي تكلفة البضاعة (الكل)</span>
+          <div class="text-2xl font-bold mt-1.5 tabular-nums"><span id="kpi-capital">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+          <p class="text-[11px] mt-1" style="color: var(--text-muted);" data-i18n="kpi_capital_sub">يشمل الواصلة والمنتظرة والمباعة</p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4 sm:p-5">
+          <span class="text-xs font-semibold" style="color: var(--text-secondary);" data-i18n="kpi_revenue_title">إجمالي المبيعات المحققة</span>
+          <div class="text-2xl font-bold mt-1.5 tabular-nums" style="color: var(--positive);"><span id="kpi-revenue">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+          <p class="text-[11px] mt-1" style="color: var(--text-muted);" data-i18n="kpi_revenue_sub">قيمة البيع قبل خصم العمولات والتكلفة</p>
+        </div>
+
+        <div class="surface-card rounded-xl p-4 sm:p-5" style="border-color: var(--accent);">
+          <span class="text-xs font-semibold" style="color: var(--accent);" data-i18n="kpi_profit_title">صافي الربح الكلي</span>
+          <div class="text-2xl font-bold mt-1.5 tabular-nums" style="color: var(--accent);"><span id="kpi-net-profit">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+          <p class="text-[11px] mt-1" style="color: var(--text-muted);" data-i18n="kpi_profit_sub">بعد خصم تكلفة المنتجات والعمولات والمصاريف</p>
+        </div>
+      </div>
+
+      <!-- Chart & Recent Activity -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="surface-card rounded-xl p-5 flex flex-col">
+          <h3 class="text-sm font-bold mb-4 flex items-center gap-2">
+            <i data-lucide="pie-chart" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span data-i18n="chart_title">توزيع حالات المخزن</span>
+          </h3>
+          <div class="relative flex-1 min-h-[220px] flex items-center justify-center">
+            <canvas id="statusChart"></canvas>
+          </div>
+        </div>
+
+        <div class="surface-card rounded-xl lg:col-span-2 flex flex-col overflow-hidden">
+          <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="clock" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span data-i18n="recent_products_title">أحدث المنتجات المضافة</span>
+            </h3>
+            <button onclick="switchTab('inventory')" class="text-xs font-semibold hover:underline" style="color: var(--accent);" data-i18n="view_all">عرض الكل</button>
+          </div>
+          <div class="overflow-x-auto flex-1">
+            <table class="flat-table w-full text-sm">
+              <thead>
+                <tr class="text-xs">
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_code">الكود</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_model">الموديل</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_buy">الشراء</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_sell">البيع</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_warehouse">المخزن</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_status">الحالة</th>
+                </tr>
+              </thead>
+              <tbody id="recent-watches-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== INVENTORY TAB ===================== -->
+    <section id="tab-inventory" class="hidden space-y-4">
+      <div id="operator-mini-dashboard" class="hidden grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="op_total_label">إجمالي منتجات مخزنك</span>
+          <div id="op-total" class="text-2xl font-bold mt-1 tabular-nums">0</div>
+        </div>
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="status_arrived">وصلت (في المخزن)</span>
+          <div id="op-arrived" class="text-2xl font-bold mt-1 tabular-nums" style="color: var(--positive);">0</div>
+        </div>
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="status_transit">في الطريق (لم تصل)</span>
+          <div id="op-transit" class="text-2xl font-bold mt-1 tabular-nums" style="color: var(--warning);">0</div>
+        </div>
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="status_sold">تم البيع</span>
+          <div id="op-sold" class="text-2xl font-bold mt-1 tabular-nums" style="color: var(--sold);">0</div>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="surface-card rounded-xl p-3.5 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
+        <div class="relative flex-1 min-w-[200px]">
+          <input type="text" id="search-input" oninput="renderInventory()" data-i18n-placeholder="search_ph" placeholder="ابحث بالكود أو الموديل أو رقم الشحنة..." class="app-input w-full rounded-lg px-3.5 py-2 text-sm" />
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-status" onchange="renderInventory()" class="app-input rounded-lg px-3 py-2 text-xs sm:text-sm">
+            <option value="all" data-i18n="filter_all_statuses">كل الحالات</option>
+            <option value="arrived" data-i18n="status_arrived">وصلت (في المخزن)</option>
+            <option value="transit" data-i18n="status_transit">في الطريق (لم تصل)</option>
+            <option value="sold" data-i18n="status_sold">تم البيع</option>
+          </select>
+          <select id="filter-warehouse" onchange="renderInventory()" class="app-input rounded-lg px-3 py-2 text-xs sm:text-sm">
+            <option value="all" data-i18n="filter_all_warehouses">كل المخازن</option>
+            <option value="مخزن محسن" data-i18n="warehouse_mohsen">مخزن محسن</option>
+            <option value="مخزن محمود" data-i18n="warehouse_mahmoud">مخزن محمود</option>
+          </select>
+          <select id="filter-partner" onchange="renderInventory()" class="hidden app-input rounded-lg px-3 py-2 text-xs sm:text-sm">
+            <option value="all" data-i18n="filter_all_partners">كل الشركاء</option>
+          </select>
+          <select id="filter-time" onchange="renderInventory()" class="app-input rounded-lg px-3 py-2 text-xs sm:text-sm">
+            <option value="all" data-i18n="time_all">كل الأوقات</option>
+            <option value="today" data-i18n="time_today">اليوم</option>
+            <option value="week" data-i18n="time_week">آخر أسبوع</option>
+            <option value="month" data-i18n="time_month">آخر شهر</option>
+            <option value="year" data-i18n="time_year">آخر سنة</option>
+          </select>
+          <select id="filter-price" onchange="renderInventory()" class="app-input rounded-lg px-3 py-2 text-xs sm:text-sm">
+            <option value="default" data-i18n="sort_latest">الترتيب: الأحدث</option>
+            <option value="price-asc" data-i18n="sort_asc">السعر: من الأقل للأعلى</option>
+            <option value="price-desc" data-i18n="sort_desc">السعر: من الأعلى للأقل</option>
+          </select>
+          <button id="btn-add-watch-inv" onclick="openWatchModal()" class="btn-primary font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg flex items-center gap-1.5">
+            <i class="fa-solid fa-plus"></i>
+            <span data-i18n="add_piece_btn">إضافة قطعة</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Inventory Table -->
+      <div class="surface-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="flat-table w-full text-sm">
+            <thead>
+              <tr class="text-xs">
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_product_code">كود المنتج</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_model_type">الموديل / النوع</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_shipment">رقم الشحنة</th>
+                <th class="px-4 py-3 font-semibold text-start price-col" data-i18n="col_buy_price">سعر الشراء</th>
+                <th class="px-4 py-3 font-semibold text-start price-col" data-i18n="col_sell_price">سعر البيع</th>
+                <th class="px-4 py-3 font-semibold text-start price-col" data-i18n="col_expected">المتوقع</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_warehouse">المخزن</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_status">الحالة</th>
+                <th class="px-4 py-3 font-semibold text-center" data-i18n="col_actions">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="inventory-table-body"></tbody>
+          </table>
+        </div>
+        <div id="inventory-empty" class="hidden py-12 text-center text-sm" style="color: var(--text-muted);" data-i18n="inventory_empty">
+          لا توجد منتجات مطابقة للبحث
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== ACCOUNTS TAB ===================== -->
+    <section id="tab-accounts" class="hidden space-y-5">
+      <!-- Monthly Net Report (Visible to Owner & Partner) -->
+      <div id="monthly-report-card" class="surface-card rounded-xl p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4" style="color: var(--accent);"></i>
+              <span data-i18n="monthly_report_title">التقرير الشهري الصافي</span>
+            </h3>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);" data-i18n="monthly_report_sub">ملخص المبيعات والتكاليف والمصاريف وصافي الربح لكل شهر</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <input type="month" id="report-month-input" onchange="renderMonthlyReport()" class="app-input rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums" />
+            <button onclick="exportMonthlyReportPDF()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
+              <i class="fa-solid fa-file-pdf" style="color: var(--accent);"></i>
+              <span>PDF</span>
+            </button>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_sold_count">القطع المباعة</div>
+            <div id="mr-sold-count" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_revenue">إجمالي المبيعات</div>
+            <div id="mr-revenue" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--positive);">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_cost">تكلفة المباع</div>
+            <div id="mr-cost" class="text-lg font-bold tabular-nums mt-0.5">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3">
+            <div class="text-[11px]" style="color: var(--text-muted);" data-i18n="mr_fees_exp">عمولات ومصاريف</div>
+            <div id="mr-fees-exp" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--danger);">0</div>
+          </div>
+          <div class="surface-elevated rounded-lg p-3 col-span-2 lg:col-span-1" style="border-color: var(--accent);">
+            <div class="text-[11px] font-semibold" style="color: var(--accent);" data-i18n="mr_net_profit">صافي ربح الشهر</div>
+            <div id="mr-net-profit" class="text-lg font-bold tabular-nums mt-0.5" style="color: var(--accent);">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="acc_capital">إجمالي رأس المال (بضاعة)</span>
+          <div class="text-xl font-bold mt-1.5 tabular-nums"><span id="acc-capital">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+        </div>
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="acc_revenue">إجمالي المبيعات (الإيراد)</span>
+          <div class="text-xl font-bold mt-1.5 tabular-nums" style="color: var(--positive);"><span id="acc-revenue">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+        </div>
+        <div class="surface-card rounded-xl p-4">
+          <span class="text-xs font-medium" style="color: var(--text-secondary);" data-i18n="acc_expenses">مصاريف خارجية وعمولات</span>
+          <div class="text-xl font-bold mt-1.5 tabular-nums" style="color: var(--danger);"><span id="acc-expenses">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+        </div>
+        <div class="surface-card rounded-xl p-4" style="border-color: var(--accent);">
+          <span class="text-xs font-semibold" style="color: var(--accent);" data-i18n="acc_net_profit">صافي الربح النهائي</span>
+          <div class="text-xl font-bold mt-1.5 tabular-nums" style="color: var(--accent);"><span id="acc-net-profit">0</span> <span class="text-xs font-medium" style="color: var(--text-muted);" data-i18n="currency">ج.م</span></div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="surface-card rounded-xl lg:col-span-2 overflow-hidden">
+          <div class="px-5 py-4" style="border-bottom: 1px solid var(--border);">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="receipt" class="w-4 h-4" style="color: var(--positive);"></i>
+              <span data-i18n="sales_ledger_title">سجل المبيعات والأرباح لكل قطعة</span>
+            </h3>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="flat-table w-full text-sm">
+              <thead>
+                <tr class="text-xs">
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_code">الكود</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_model">الموديل</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_cost">التكلفة</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_sell_price">سعر البيع</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_fee">عمولة/شحن</th>
+                  <th class="px-4 py-2.5 font-semibold text-start" data-i18n="col_net_profit">صافي الربح</th>
+                </tr>
+              </thead>
+              <tbody id="sales-ledger-body"></tbody>
+            </table>
+          </div>
+          <div id="sales-empty" class="hidden py-10 text-center text-xs" style="color: var(--text-muted);" data-i18n="sales_empty">لا توجد مبيعات مسجلة بعد.</div>
+        </div>
+
+        <div class="surface-card rounded-xl p-5 flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i data-lucide="credit-card" class="w-4 h-4" style="color: var(--danger);"></i>
+              <span data-i18n="expenses_title">المصاريف الخارجية</span>
+            </h3>
+            <button onclick="openExpenseModal()" class="text-xs font-semibold px-2.5 py-1.5 rounded-lg badge-danger" data-i18n="add_expense_btn">+ مصروف جديد</button>
+          </div>
+          <div id="expenses-list" class="space-y-2 flex-1"></div>
+          <div id="expenses-empty" class="hidden py-8 text-center text-xs" style="color: var(--text-muted);" data-i18n="expenses_empty">لا توجد مصاريف خارجية مسجلة.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== INVOICES TAB (Visible to ALL roles) ===================== -->
+    <section id="tab-invoices" class="hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i data-lucide="file-text" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span data-i18n="invoices_title">فواتير تسليم المبالغ والمنتجات</span>
+          </h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-muted);" data-i18n="invoices_subtitle">ظاهرة للمالك والشريك والمشغل — مع إمكانية تصدير أي فاتورة بصيغة PDF</p>
+        </div>
+        <button onclick="openInvoiceModal()" class="btn-primary font-semibold text-xs sm:text-sm px-4 py-2 rounded-lg flex items-center justify-center gap-1.5 shrink-0">
+          <i class="fa-solid fa-plus"></i>
+          <span data-i18n="add_invoice_btn">إضافة فاتورة جديدة</span>
+        </button>
+      </div>
+
+      <div class="surface-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="flat-table w-full text-sm">
+            <thead>
+              <tr class="text-xs">
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_no">رقم الفاتورة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_brand">اسم - الماركة (المنتج)</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_shipment">رمز الدفعة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_qty">العدد</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_amount">المبلغ المستلم</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_codes">أكواد المنتجات</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="inv_col_date">التاريخ</th>
+                <th class="px-4 py-3 font-semibold text-center" data-i18n="col_actions">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="invoices-table-body"></tbody>
+          </table>
+        </div>
+        <div id="invoices-empty" class="hidden py-12 text-center text-sm" style="color: var(--text-muted);" data-i18n="invoices_empty">
+          لا توجد فواتير مسجلة حالياً.
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== USERS & REQUESTS TAB (Owner Only) ===================== -->
+    <section id="tab-users" class="hidden space-y-5">
+      <!-- Pending Requests Card -->
+      <div class="surface-card rounded-xl p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-sm font-bold flex items-center gap-2" style="color: var(--warning);">
+            <i class="fa-solid fa-user-clock"></i>
+            <span data-i18n="pending_requests_title">طلبات الانضمام الجديدة</span>
+            <span id="tab-pending-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full tabular-nums" style="background-color: var(--warning); color: #fff;">0</span>
+          </h3>
+        </div>
+        <div id="tab-pending-users-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        <div id="tab-pending-empty" class="hidden py-8 text-center text-sm" style="color: var(--text-muted);" data-i18n="pending_empty">لا توجد طلبات انضمام جديدة حالياً.</div>
+      </div>
+
+      <!-- Approved Users Card -->
+      <div class="surface-card rounded-xl overflow-hidden">
+        <div class="px-5 py-4 flex items-center justify-between" style="border-bottom: 1px solid var(--border);">
+          <h3 class="text-sm font-bold flex items-center gap-2">
+            <i class="fa-solid fa-users" style="color: var(--accent);"></i>
+            <span data-i18n="approved_users_title">المستخدمون المعتمدون</span>
+          </h3>
+          <button onclick="openSettingsModal()" class="btn-secondary text-xs font-semibold px-3 py-1.5 rounded-lg" data-i18n="add_user_manual_btn">+ إضافة مستخدم يدوياً</button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="flat-table w-full text-sm">
+            <thead>
+              <tr class="text-xs">
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_name">الاسم</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_email">البريد الإلكتروني</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_role">الصلاحية</th>
+                <th class="px-4 py-3 font-semibold text-center" data-i18n="col_actions">إجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="tab-approved-users-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AUDIT LOG TAB (Owner Only) ===================== -->
+    <section id="tab-audit" class="hidden space-y-4">
+      <div class="surface-card rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base font-bold flex items-center gap-2">
+            <i data-lucide="history" class="w-4 h-4" style="color: var(--accent);"></i>
+            <span data-i18n="audit_title">سجل الحركات (للمالك فقط)</span>
+          </h3>
+          <p class="text-xs mt-0.5" style="color: var(--text-muted);" data-i18n="audit_subtitle">يتتبع كل إضافة وتعديل وبيع وحذف ومَن قام به والوقت بدقة</p>
+        </div>
+        <button onclick="clearAuditLog()" class="px-3 py-1.5 rounded-lg text-xs font-semibold badge-danger shrink-0" data-i18n="audit_clear_btn">مسح السجل</button>
+      </div>
+
+      <div class="surface-card rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="flat-table w-full text-sm">
+            <thead>
+              <tr class="text-xs">
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_time">الوقت والتاريخ</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_user">المستخدم</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_action">الحركة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="audit_col_details">التفاصيل</th>
+              </tr>
+            </thead>
+            <tbody id="audit-table-body"></tbody>
+          </table>
+        </div>
+        <div id="audit-empty" class="hidden py-12 text-center text-sm" style="color: var(--text-muted);" data-i18n="audit_empty">
+          لا توجد حركات مسجلة بعد.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== ADD / EDIT PRODUCT MODAL ===================== -->
+  <div id="watch-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 id="watch-modal-title" class="text-base font-bold" data-i18n="modal_add_product">إضافة منتج جديد</h2>
+        <button onclick="closeWatchModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="watch-form" onsubmit="saveWatch(event)" class="p-5 space-y-4">
+        <input type="hidden" id="watch-id" />
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_product_code">كود المنتج *</label>
+          <div class="flex gap-2">
+            <input type="text" id="watch-code" required placeholder="PS-1001" dir="ltr" class="app-input flex-1 rounded-lg px-3 py-2 text-sm uppercase tabular-nums font-semibold" />
+            <button type="button" onclick="generateWatchCode()" class="btn-secondary text-xs font-semibold px-3 rounded-lg whitespace-nowrap" data-i18n="btn_generate_code">توليد كود</button>
+          </div>
+          <p class="text-[11px] mt-1" style="color: var(--text-muted);" data-i18n="code_hint">يمكنك كتابة كود آخره رقم، وسيتزايد تلقائياً (+1) مع كل منتج جديد من نفس النوع.</p>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_model_type">الموديل / النوع *</label>
+            <select id="watch-model" required onchange="onModelChange()" class="app-input w-full rounded-lg px-3 py-2 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_shipment">رقم الشحنة</label>
+            <input type="text" id="watch-shipment" placeholder="SHP-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_buy_price">سعر الشراء *</label>
+            <input type="number" id="watch-cost" required min="0" step="0.01" class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_sell_price">سعر البيع *</label>
+            <input type="number" id="watch-sell-price" required min="0" step="0.01" class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold tabular-nums" />
+          </div>
+        </div>
+        <label class="surface-elevated flex items-center justify-between rounded-lg px-3.5 py-2.5 cursor-pointer">
+          <div class="flex items-center gap-2.5">
+            <input type="checkbox" id="watch-has-box" class="w-4 h-4 rounded" style="accent-color: var(--accent);" />
+            <span class="text-xs font-semibold" data-i18n="label_add_box">إضافة علبة وشنطة</span>
+          </div>
+          <span id="watch-box-cost-badge" class="text-xs font-bold tabular-nums" style="color: var(--accent);">+35 ج.م</span>
+        </label>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_status">الحالة *</label>
+            <select id="watch-status" required class="app-input w-full rounded-lg px-3 py-2 text-sm">
+              <option value="arrived" data-i18n="status_arrived">وصلت (في المخزن)</option>
+              <option value="transit" data-i18n="status_transit">في الطريق (لم تصل)</option>
+              <option value="sold" data-i18n="status_sold">تم البيع</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_warehouse">المخزن *</label>
+            <select id="watch-warehouse" required class="app-input w-full rounded-lg px-3 py-2 text-sm">
+              <option value="مخزن محسن" data-i18n="warehouse_mohsen">مخزن محسن</option>
+              <option value="مخزن محمود" data-i18n="warehouse_mahmoud">مخزن محمود</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_partner">المنتج تابع لمين (المالك / الشريك) *</label>
+          <select id="watch-partner" required class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_notes">ملاحظات</label>
+          <textarea id="watch-notes" rows="2" data-i18n-placeholder="notes_ph" placeholder="اللون، المينا، أي تفاصيل إضافية..." class="app-input w-full rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3" style="border-top: 1px solid var(--border);">
+          <button type="button" onclick="closeWatchModal()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn-primary font-semibold text-sm px-5 py-2 rounded-lg" data-i18n="btn_save_product">حفظ المنتج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== SELL PRODUCT MODAL ===================== -->
+  <div id="sell-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-md">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 class="text-base font-bold" data-i18n="modal_sell_title">تسجيل بيع منتج</h2>
+        <button onclick="closeSellModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="confirmSale(event)" class="p-5 space-y-4">
+        <input type="hidden" id="sell-watch-id" />
+        <div class="surface-elevated p-3 rounded-lg text-xs space-y-1">
+          <div class="flex justify-between"><span style="color: var(--text-secondary);" data-i18n="col_code">الكود:</span><span id="sell-watch-code" class="font-bold tabular-nums" style="color: var(--accent);"></span></div>
+          <div class="flex justify-between"><span style="color: var(--text-secondary);" data-i18n="label_total_cost">التكلفة الإجمالية:</span><span id="sell-watch-cost" class="font-bold tabular-nums"></span></div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_sale_channel">قناة البيع</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="channel-direct-btn" onclick="setSaleChannel('direct')" class="py-2 rounded-lg text-xs font-bold badge-arrived" data-i18n="channel_direct">مباشر (0%)</button>
+            <button type="button" id="channel-noon-btn" onclick="setSaleChannel('noon')" class="py-2 rounded-lg text-xs font-bold btn-secondary"><span data-i18n="channel_noon_prefix">نون (خصم</span> <span id="noon-pct-label" class="tabular-nums">30</span>%)</button>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_sell_price">سعر البيع *</label>
+          <input type="number" id="sell-price" required min="0" step="0.01" oninput="updateSalePreview(true)" class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold tabular-nums" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_fees">عمولات / شحن</label>
+          <input type="number" id="sell-fee" min="0" step="0.01" value="0" oninput="updateSalePreview(false)" class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold tabular-nums" />
+        </div>
+        <div class="badge-arrived rounded-lg p-3 flex justify-between items-center">
+          <span class="text-xs font-semibold" data-i18n="col_net_profit">صافي الربح:</span>
+          <span id="sell-profit-preview" class="text-lg font-bold tabular-nums">0 ج.م</span>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3" style="border-top: 1px solid var(--border);">
+          <button type="button" onclick="closeSellModal()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn-primary font-semibold text-sm px-5 py-2 rounded-lg" data-i18n="btn_confirm_sale">تأكيد البيع</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== EXPENSE MODAL ===================== -->
+  <div id="expense-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-md">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 class="text-base font-bold" data-i18n="modal_expense_title">تسجيل مصروف خارجي</h2>
+        <button onclick="closeExpenseModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form onsubmit="saveExpense(event)" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_expense_desc">وصف المصروف *</label>
+          <input type="text" id="expense-title" required class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_amount">المبلغ *</label>
+          <input type="number" id="expense-amount" required min="0.01" step="0.01" class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold tabular-nums" />
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3" style="border-top: 1px solid var(--border);">
+          <button type="button" onclick="closeExpenseModal()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="px-5 py-2 rounded-lg text-sm font-semibold" style="background-color: var(--danger); color: #fff;" data-i18n="btn_save_expense">حفظ المصروف</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== BACKUP MODAL ===================== -->
+  <div id="backup-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-md">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 class="text-base font-bold" data-i18n="modal_backup_title">النسخ الاحتياطي والبيانات</h2>
+        <button onclick="closeBackupModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="p-5 space-y-2.5">
+        <button onclick="exportJSON()" class="btn-secondary w-full font-semibold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-code"></i>
+          <span data-i18n="btn_export_json">تصدير نسخة احتياطية (JSON)</span>
+        </button>
+        <button onclick="exportCSV()" class="btn-secondary w-full font-semibold py-2.5 rounded-lg text-sm flex items-center justify-center gap-2">
+          <i class="fa-solid fa-file-csv"></i>
+          <span data-i18n="btn_export_csv">تصدير جدول المنتجات (CSV)</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ADD INVOICE MODAL ===================== -->
+  <div id="invoice-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 class="text-base font-bold" data-i18n="modal_invoice_title">إضافة فاتورة تسليم جديدة</h2>
+        <button onclick="closeInvoiceModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="invoice-form" onsubmit="saveInvoice(event)" class="p-5 space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_amount_label">المبلغ المستلم (ج.م) *</label>
+            <input type="number" id="inv-amount" required min="0.01" step="0.01" placeholder="1500" class="app-input w-full rounded-lg px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_qty_label">عدد المنتجات *</label>
+            <input type="number" id="inv-qty" required min="1" step="1" placeholder="3" class="app-input w-full rounded-lg px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_brand_label">اسم - الماركة (المنتج) *</label>
+            <input type="text" id="inv-brand" required placeholder="مثال: بوستيف / كاسيو" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_shipment_label">رمز الدفعة</label>
+            <input type="text" id="inv-shipment" placeholder="BAT-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_codes_label">أكواد المنتجات *</label>
+          <textarea id="inv-codes" required rows="2" placeholder="PS-1001, PS-1002, PS-1003" dir="ltr" class="app-input w-full rounded-lg px-3 py-2 text-sm tabular-nums"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_from_label">مُسلّم المبلغ (من)</label>
+            <input type="text" id="inv-from" placeholder="محمود / المخزن" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_to_label">مُسلّم له (الشريك) *</label>
+            <select id="inv-to" required class="app-input w-full rounded-lg px-3 py-2 text-sm font-semibold"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="inv_date_label">التاريخ *</label>
+            <input type="date" id="inv-date" required class="app-input w-full rounded-lg px-3 py-2 text-sm tabular-nums" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_notes">ملاحظات</label>
+          <textarea id="inv-notes" rows="2" data-i18n-placeholder="notes_ph" placeholder="أي تفاصيل إضافية..." class="app-input w-full rounded-lg px-3 py-2 text-sm"></textarea>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-3" style="border-top: 1px solid var(--border);">
+          <button type="button" onclick="closeInvoiceModal()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold" data-i18n="btn_cancel">إلغاء</button>
+          <button type="submit" class="btn-primary font-semibold text-sm px-5 py-2 rounded-lg" data-i18n="btn_save_invoice">حفظ الفاتورة</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================== SETTINGS MODAL ===================== -->
+  <div id="settings-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between px-5 py-4" style="border-bottom: 1px solid var(--border);">
+        <h2 class="text-base font-bold flex items-center gap-2">
+          <i class="fa-solid fa-gear" style="color: var(--accent);"></i>
+          <span data-i18n="modal_settings_title">إعدادات الأسعار والتكاليف الافتراضية</span>
+        </h2>
+        <button onclick="closeSettingsModal()" class="btn-ghost p-1.5 rounded-lg"><i class="fa-solid fa-xmark text-base"></i></button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-5 flex-1">
+        <!-- Global Pricing -->
+        <div class="surface-elevated grid grid-cols-1 sm:grid-cols-2 gap-3 p-4 rounded-xl">
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="setting_box_cost">تكلفة العلبة والشنطة الافتراضية</label>
+            <input type="number" id="setting-box-cost" min="0" class="app-input w-full rounded-lg px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="setting_noon_pct">نسبة عمولة نون الافتراضية (%)</label>
+            <input type="number" id="setting-noon-pct" min="0" max="100" step="0.5" class="app-input w-full rounded-lg px-3 py-2 text-sm font-bold tabular-nums" />
+          </div>
+        </div>
+
+        <!-- Catalog Management -->
+        <div class="space-y-3">
+          <h3 class="text-sm font-bold" data-i18n="setting_catalog_title">كتالوج الموديلات والمنتجات</h3>
+          <div id="settings-catalog-list" class="space-y-2"></div>
+
+          <!-- Add New Catalog Model -->
+          <div class="surface-elevated rounded-xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--accent);" data-i18n="setting_add_model_title">إضافة موديل / منتج جديد للكتالوج</p>
+            <div class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input type="text" id="new-model-name" data-i18n-placeholder="ph_model_name" placeholder="اسم الموديل / المنتج" class="app-input sm:col-span-2 rounded-lg px-3 py-2 text-xs" />
+              <input type="number" id="new-model-buy" data-i18n-placeholder="ph_buy" placeholder="شراء" min="0" class="app-input rounded-lg px-3 py-2 text-xs font-bold tabular-nums" />
+              <input type="number" id="new-model-sell" data-i18n-placeholder="ph_sell" placeholder="بيع" min="0" class="app-input rounded-lg px-3 py-2 text-xs font-bold tabular-nums" />
+            </div>
+            <button type="button" onclick="addCatalogModel()" class="btn-secondary text-xs font-semibold px-3.5 py-1.5 rounded-lg" data-i18n="btn_add_to_catalog">+ إضافة للكتالوج</button>
+          </div>
+        </div>
+
+        <!-- Users Management -->
+        <div class="pt-4 space-y-3" style="border-top: 1px solid var(--border);">
+          <div>
+            <h3 class="text-sm font-bold flex items-center gap-2">
+              <i class="fa-solid fa-users" style="color: var(--accent);"></i>
+              <span data-i18n="setting_users_title">إدارة المستخدمين ومدفوعات الشركاء</span>
+            </h3>
+            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);" data-i18n="setting_users_sub">يمكنك تحديد المبالغ المدفوعة لكل شريك أو إضافة مستخدم جديد مباشرة.</p>
+          </div>
+          <div id="settings-users-list" class="space-y-2"></div>
+
+          <!-- Add New User from Settings -->
+          <div class="surface-elevated rounded-xl p-3.5 space-y-2.5">
+            <p class="text-xs font-bold" style="color: var(--accent);" data-i18n="setting_add_user_title">إضافة مستخدم جديد</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <input type="text" id="new-user-name" data-i18n-placeholder="ph_user_name" placeholder="الاسم" class="app-input rounded-lg px-3 py-2 text-xs" />
+              <input type="email" id="new-user-email" placeholder="example@gmail.com" dir="ltr" class="app-input rounded-lg px-3 py-2 text-xs" />
+              <select id="new-user-role" class="app-input rounded-lg px-3 py-2 text-xs">
+                <option value="owner" data-i18n="role_owner">مالك / تاجر</option>
+                <option value="partner" data-i18n="role_partner">شريك (متابعة)</option>
+                <option value="operator" selected data-i18n="role_operator">تشغيل ومخزن</option>
+              </select>
+              <input type="password" id="new-user-pass" data-i18n-placeholder="ph_user_pass" placeholder="كلمة المرور (6 أحرف+)" dir="ltr" class="app-input rounded-lg px-3 py-2 text-xs" />
+            </div>
+            <button type="button" onclick="addUserFromSettings()" class="btn-secondary text-xs font-semibold px-3.5 py-1.5 rounded-lg" data-i18n="btn_add_user">+ إضافة مستخدم</button>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 px-5 py-3.5" style="border-top: 1px solid var(--border);">
+        <button type="button" onclick="closeSettingsModal()" class="btn-secondary px-4 py-2 rounded-lg text-sm font-semibold" data-i18n="btn_close">إغلاق</button>
+        <button type="button" onclick="saveSettings()" class="btn-primary font-semibold text-sm px-5 py-2 rounded-lg" data-i18n="btn_save_settings">حفظ الإعدادات</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== CONFIRM DELETE MODAL ===================== -->
+  <div id="confirm-modal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 modal-overlay">
+    <div class="surface-card rounded-2xl w-full max-w-sm p-5 space-y-4 text-center">
+      <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center badge-danger">
+        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+      </div>
+      <div>
+        <h3 class="text-base font-bold" id="confirm-modal-title">تأكيد الحذف</h3>
+        <p class="text-xs mt-1.5" style="color: var(--text-secondary);" id="confirm-modal-msg">هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذا الإجراء.</p>
+      </div>
+      <div class="flex items-center justify-center gap-2 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="btn-secondary flex-1 py-2 rounded-lg text-sm font-semibold" id="confirm-modal-cancel">لا، إلغاء</button>
+        <button type="button" onclick="executeConfirmAction()" class="flex-1 py-2 rounded-lg text-sm font-semibold" style="background-color: var(--danger); color: #fff;" id="confirm-modal-yes">نعم، حذف</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== APPLICATION SCRIPT ===================== -->
+  <script>
+    const STORAGE_KEY = 'haidara_watches_db_v3';
+    const THEME_KEY = 'haidara_theme_v1';
+    const LANG_KEY = 'haidara_lang_v1';
+    const SESSION_KEY = 'haidara_session_v1';
+    const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 days
+    const CLOUD_DB_URL = 'https://haidara-store-default-rtdb.firebaseio.com/haidara_store.json';
+
+    const RATE_LIMIT_KEY = 'haidara_login_attempts';
+    const MAX_ATTEMPTS = 5;
+    const LOCKOUT_MS = 60000;
+
+    // ====== I18N DICTIONARY ======
+    const I18N = {
+      ar: {
+        brand_name: 'متجر حيدرة',
+        brand_subtitle: 'نظام إدارة المخزن والحسابات',
+        auth_login_tab: 'تسجيل الدخول',
+        auth_register_tab: 'إنشاء حساب جديد',
+        email_label: 'البريد الإلكتروني (Gmail) *',
+        password_label: 'كلمة المرور *',
+        password_min_label: 'كلمة المرور (6 أحرف على الأقل) *',
+        confirm_password_label: 'تأكيد كلمة المرور *',
+        confirm_password_ph: 'أعد كتابة كلمة المرور',
+        first_name_label: 'الاسم الأول *',
+        last_name_label: 'الاسم الأخير *',
+        first_name_ph: 'أحمد',
+        last_name_ph: 'حيدرة',
+        requested_role_label: 'نوع الحساب المطلوب *',
+        role_owner: 'مالك / تاجر',
+        role_partner: 'شريك',
+        role_operator: 'مخزن / مشغل',
+        login_btn: 'دخول إلى اللوحة',
+        register_btn: 'إرسال طلب التسجيل للمالك',
+        security_note: 'محمي بتشفير SHA-256 ونظام منع التخمين (Rate Limit)',
+        nav_dashboard: 'لوحة التحكم',
+        nav_home_short: 'الرئيسية',
+        nav_inventory: 'المخزن',
+        nav_accounts: 'الحسابات والأرباح',
+        nav_accounts_short: 'الحسابات',
+        nav_invoices: 'الفواتير',
+        nav_users: 'الطلبات والمستخدمين',
+        nav_users_short: 'الطلبات',
+        nav_audit: 'سجل الحركات',
+        nav_audit_short: 'السجل',
+        monthly_report_title: 'التقرير الشهري الصافي',
+        monthly_report_sub: 'ملخص المبيعات والتكاليف والمصاريف وصافي الربح لكل شهر',
+        mr_sold_count: 'القطع المباعة',
+        mr_revenue: 'إجمالي المبيعات',
+        mr_cost: 'تكلفة المباع',
+        mr_fees_exp: 'عمولات ومصاريف',
+        mr_net_profit: 'صافي ربح الشهر',
+        audit_title: 'سجل الحركات (للمالك فقط)',
+        audit_subtitle: 'يتتبع كل إضافة وتعديل وبيع وحذف ومَن قام به والوقت بدقة',
+        audit_clear_btn: 'مسح السجل',
+        audit_col_time: 'الوقت والتاريخ',
+        audit_col_user: 'المستخدم',
+        audit_col_action: 'الحركة',
+        audit_col_details: 'التفاصيل',
+        audit_empty: 'لا توجد حركات مسجلة بعد.',
+        invoices_title: 'فواتير تسليم المبالغ والمنتجات',
+        invoices_subtitle: 'ظاهرة للمالك والشريك والمشغل — مع إمكانية تصدير أي فاتورة بصيغة PDF',
+        add_invoice_btn: 'إضافة فاتورة جديدة',
+        inv_col_no: 'رقم الفاتورة',
+        inv_col_brand: 'اسم - الماركة (المنتج)',
+        inv_col_shipment: 'رمز الدفعة',
+        inv_col_qty: 'العدد',
+        inv_col_amount: 'المبلغ المستلم',
+        inv_col_codes: 'أكواد المنتجات',
+        inv_col_date: 'التاريخ',
+        invoices_empty: 'لا توجد فواتير مسجلة حالياً.',
+        modal_invoice_title: 'إضافة فاتورة تسليم جديدة',
+        inv_amount_label: 'المبلغ المستلم (ج.م) *',
+        inv_qty_label: 'عدد المنتجات *',
+        inv_brand_label: 'اسم - الماركة (المنتج) *',
+        inv_shipment_label: 'رمز الدفعة',
+        inv_codes_label: 'أكواد المنتجات *',
+        inv_from_label: 'مُسلّم المبلغ (من)',
+        inv_to_label: 'مُسلّم له (الشريك) *',
+        inv_date_label: 'التاريخ *',
+        btn_save_invoice: 'حفظ الفاتورة',
+        add_product_btn: 'إضافة منتج',
+        add_piece_btn: 'إضافة قطعة',
+        pending_banner_title: 'طلبات انضمام جديدة بانتظار موافقتك',
+        kpi_total_products: 'إجمالي المنتجات المسجلة',
+        warehouse_mohsen: 'مخزن محسن',
+        warehouse_mahmoud: 'مخزن محمود',
+        status_arrived: 'وصلت (في المخزن)',
+        status_transit: 'في الطريق (لم تصل)',
+        status_sold: 'تم البيع',
+        kpi_capital_title: 'إجمالي تكلفة البضاعة (الكل)',
+        kpi_capital_sub: 'يشمل الواصلة والمنتظرة والمباعة',
+        kpi_revenue_title: 'إجمالي المبيعات المحققة',
+        kpi_revenue_sub: 'قيمة البيع قبل خصم العمولات والتكلفة',
+        kpi_profit_title: 'صافي الربح الكلي',
+        kpi_profit_sub: 'بعد خصم تكلفة المنتجات والعمولات والمصاريف',
+        currency: 'ج.م',
+        chart_title: 'توزيع حالات المخزن',
+        recent_products_title: 'أحدث المنتجات المضافة',
+        view_all: 'عرض الكل',
+        col_code: 'الكود',
+        col_product_code: 'كود المنتج',
+        col_model: 'الموديل',
+        col_model_type: 'الموديل / النوع',
+        col_shipment: 'رقم الشحنة',
+        col_buy: 'الشراء',
+        col_buy_price: 'سعر الشراء',
+        col_sell: 'البيع',
+        col_sell_price: 'سعر البيع',
+        col_cost: 'التكلفة',
+        col_fee: 'عمولة/شحن',
+        col_net_profit: 'صافي الربح',
+        col_expected: 'المتوقع',
+        col_warehouse: 'المخزن',
+        col_status: 'الحالة',
+        col_actions: 'إجراءات',
+        col_name: 'الاسم',
+        col_email: 'البريد الإلكتروني',
+        col_role: 'الصلاحية',
+        op_total_label: 'إجمالي منتجات مخزنك',
+        search_ph: 'ابحث بالكود أو الموديل أو رقم الشحنة...',
+        filter_all_statuses: 'كل الحالات',
+        filter_all_warehouses: 'كل المخازن',
+        filter_all_partners: 'كل الشركاء',
+        time_all: 'كل الأوقات',
+        time_today: 'اليوم',
+        time_week: 'آخر أسبوع',
+        time_month: 'آخر شهر',
+        time_year: 'آخر سنة',
+        sort_latest: 'الترتيب: الأحدث',
+        sort_asc: 'السعر: من الأقل للأعلى',
+        sort_desc: 'السعر: من الأعلى للأقل',
+        inventory_empty: 'لا توجد منتجات مطابقة للبحث',
+        acc_capital: 'إجمالي رأس المال (بضاعة)',
+        acc_revenue: 'إجمالي المبيعات (الإيراد)',
+        acc_expenses: 'مصاريف خارجية وعمولات',
+        acc_net_profit: 'صافي الربح النهائي',
+        sales_ledger_title: 'سجل المبيعات والأرباح لكل قطعة',
+        sales_empty: 'لا توجد مبيعات مسجلة بعد.',
+        expenses_title: 'المصاريف الخارجية',
+        add_expense_btn: '+ مصروف جديد',
+        expenses_empty: 'لا توجد مصاريف خارجية مسجلة.',
+        pending_requests_title: 'طلبات الانضمام الجديدة',
+        pending_empty: 'لا توجد طلبات انضمام جديدة حالياً.',
+        approved_users_title: 'المستخدمون المعتمدون',
+        add_user_manual_btn: '+ إضافة مستخدم يدوياً',
+        modal_add_product: 'إضافة منتج جديد',
+        modal_edit_product: 'تعديل المنتج',
+        label_product_code: 'كود المنتج *',
+        btn_generate_code: 'توليد كود',
+        code_hint: 'يمكنك كتابة كود آخره رقم، وسيتزايد تلقائياً (+1) مع كل منتج جديد من نفس النوع.',
+        label_model_type: 'الموديل / النوع *',
+        label_shipment: 'رقم الشحنة',
+        label_buy_price: 'سعر الشراء *',
+        label_sell_price: 'سعر البيع *',
+        label_add_box: 'إضافة علبة وشنطة',
+        label_status: 'الحالة *',
+        label_warehouse: 'المخزن *',
+        label_partner: 'المنتج تابع لمين (المالك / الشريك) *',
+        label_notes: 'ملاحظات',
+        notes_ph: 'اللون، المينا، أي تفاصيل إضافية...',
+        btn_cancel: 'إلغاء',
+        btn_close: 'إغلاق',
+        btn_save_product: 'حفظ المنتج',
+        modal_sell_title: 'تسجيل بيع منتج',
+        label_total_cost: 'التكلفة الإجمالية:',
+        label_sale_channel: 'قناة البيع',
+        channel_direct: 'مباشر (0%)',
+        channel_noon_prefix: 'نون (خصم',
+        label_fees: 'عمولات / شحن',
+        btn_confirm_sale: 'تأكيد البيع',
+        modal_expense_title: 'تسجيل مصروف خارجي',
+        label_expense_desc: 'وصف المصروف *',
+        label_amount: 'المبلغ *',
+        btn_save_expense: 'حفظ المصروف',
+        modal_backup_title: 'النسخ الاحتياطي والبيانات',
+        btn_export_json: 'تصدير نسخة احتياطية (JSON)',
+        btn_export_csv: 'تصدير جدول المنتجات (CSV)',
+        modal_settings_title: 'إعدادات الأسعار والتكاليف الافتراضية',
+        setting_box_cost: 'تكلفة العلبة والشنطة الافتراضية',
+        setting_noon_pct: 'نسبة عمولة نون الافتراضية (%)',
+        setting_catalog_title: 'كتالوج الموديلات والمنتجات',
+        setting_add_model_title: 'إضافة موديل / منتج جديد للكتالوج',
+        ph_model_name: 'اسم الموديل / المنتج',
+        ph_buy: 'شراء',
+        ph_sell: 'بيع',
+        btn_add_to_catalog: '+ إضافة للكتالوج',
+        setting_users_title: 'إدارة المستخدمين ومدفوعات الشركاء',
+        setting_users_sub: 'يمكنك تحديد المبالغ المدفوعة لكل شريك أو إضافة مستخدم جديد مباشرة.',
+        setting_add_user_title: 'إضافة مستخدم جديد',
+        ph_user_name: 'الاسم',
+        ph_user_pass: 'كلمة المرور (6 أحرف+)',
+        btn_add_user: '+ إضافة مستخدم',
+        btn_save_settings: 'حفظ الإعدادات'
+      },
+      en: {
+        brand_name: 'Haidara Store',
+        brand_subtitle: 'Inventory & Accounting System',
+        auth_login_tab: 'Sign In',
+        auth_register_tab: 'Create Account',
+        email_label: 'Email (Gmail) *',
+        password_label: 'Password *',
+        password_min_label: 'Password (min 6 chars) *',
+        confirm_password_label: 'Confirm Password *',
+        confirm_password_ph: 'Re-enter password',
+        first_name_label: 'First Name *',
+        last_name_label: 'Last Name *',
+        first_name_ph: 'Ahmed',
+        last_name_ph: 'Haidara',
+        requested_role_label: 'Requested Role *',
+        role_owner: 'Owner / Merchant',
+        role_partner: 'Partner',
+        role_operator: 'Warehouse / Operator',
+        login_btn: 'Sign In to Dashboard',
+        register_btn: 'Submit Registration Request',
+        security_note: 'Protected by SHA-256 hashing & Rate Limiting',
+        nav_dashboard: 'Dashboard',
+        nav_home_short: 'Home',
+        nav_inventory: 'Inventory',
+        nav_accounts: 'Accounts & Profit',
+        nav_accounts_short: 'Accounts',
+        nav_invoices: 'Invoices',
+        nav_users: 'Requests & Users',
+        nav_users_short: 'Users',
+        nav_audit: 'Audit Log',
+        nav_audit_short: 'Log',
+        monthly_report_title: 'Monthly Net Report',
+        monthly_report_sub: 'Summary of sales, costs, expenses & net profit by month',
+        mr_sold_count: 'Items Sold',
+        mr_revenue: 'Total Sales',
+        mr_cost: 'Cost of Sold',
+        mr_fees_exp: 'Fees & Expenses',
+        mr_net_profit: 'Monthly Net Profit',
+        audit_title: 'Audit Log (Owner Only)',
+        audit_subtitle: 'Tracks every add, edit, sale & delete with user and timestamp',
+        audit_clear_btn: 'Clear Log',
+        audit_col_time: 'Date & Time',
+        audit_col_user: 'User',
+        audit_col_action: 'Action',
+        audit_col_details: 'Details',
+        audit_empty: 'No activity recorded yet.',
+        invoices_title: 'Payment & Product Handover Invoices',
+        invoices_subtitle: 'Visible to Owner, Partner & Operator — Export any invoice as PDF',
+        add_invoice_btn: 'New Invoice',
+        inv_col_no: 'Invoice #',
+        inv_col_brand: 'Name - Brand (Product)',
+        inv_col_shipment: 'Batch Code',
+        inv_col_qty: 'Qty',
+        inv_col_amount: 'Amount Received',
+        inv_col_codes: 'Product Codes',
+        inv_col_date: 'Date',
+        invoices_empty: 'No invoices recorded yet.',
+        modal_invoice_title: 'Add New Handover Invoice',
+        inv_amount_label: 'Amount Received (EGP) *',
+        inv_qty_label: 'Number of Products *',
+        inv_brand_label: 'Name - Brand (Product) *',
+        inv_shipment_label: 'Batch Code',
+        inv_codes_label: 'Product Codes *',
+        inv_from_label: 'Paid By (From)',
+        inv_to_label: 'Delivered To (Partner) *',
+        inv_date_label: 'Date *',
+        btn_save_invoice: 'Save Invoice',
+        add_product_btn: 'Add Product',
+        add_piece_btn: 'Add Item',
+        pending_banner_title: 'New join requests awaiting your approval',
+        kpi_total_products: 'Total Registered Products',
+        warehouse_mohsen: 'Mohsen Warehouse',
+        warehouse_mahmoud: 'Mahmoud Warehouse',
+        status_arrived: 'Arrived (In Stock)',
+        status_transit: 'In Transit',
+        status_sold: 'Sold',
+        kpi_capital_title: 'Total Goods Cost (All)',
+        kpi_capital_sub: 'Includes arrived, transit & sold',
+        kpi_revenue_title: 'Total Sales Revenue',
+        kpi_revenue_sub: 'Before fees & product cost',
+        kpi_profit_title: 'Total Net Profit',
+        kpi_profit_sub: 'After product cost, fees & expenses',
+        currency: 'EGP',
+        chart_title: 'Inventory Distribution',
+        recent_products_title: 'Recently Added Products',
+        view_all: 'View All',
+        col_code: 'Code',
+        col_product_code: 'Product Code',
+        col_model: 'Model',
+        col_model_type: 'Model / Type',
+        col_shipment: 'Shipment #',
+        col_buy: 'Buy',
+        col_buy_price: 'Buy Price',
+        col_sell: 'Sell',
+        col_sell_price: 'Sell Price',
+        col_cost: 'Cost',
+        col_fee: 'Fee/Shipping',
+        col_net_profit: 'Net Profit',
+        col_expected: 'Expected',
+        col_warehouse: 'Warehouse',
+        col_status: 'Status',
+        col_actions: 'Actions',
+        col_name: 'Name',
+        col_email: 'Email',
+        col_role: 'Role',
+        op_total_label: 'Your Warehouse Products',
+        search_ph: 'Search by code, model, or shipment...',
+        filter_all_statuses: 'All Statuses',
+        filter_all_warehouses: 'All Warehouses',
+        filter_all_partners: 'All Partners',
+        time_all: 'All Time',
+        time_today: 'Today',
+        time_week: 'Last 7 Days',
+        time_month: 'Last 30 Days',
+        time_year: 'Last Year',
+        sort_latest: 'Sort: Latest',
+        sort_asc: 'Price: Low to High',
+        sort_desc: 'Price: High to Low',
+        inventory_empty: 'No products match your search',
+        acc_capital: 'Total Capital (Goods)',
+        acc_revenue: 'Total Revenue (Sales)',
+        acc_expenses: 'External Expenses & Fees',
+        acc_net_profit: 'Final Net Profit',
+        sales_ledger_title: 'Sales & Profit Ledger per Item',
+        sales_empty: 'No sales recorded yet.',
+        expenses_title: 'External Expenses',
+        add_expense_btn: '+ New Expense',
+        expenses_empty: 'No external expenses recorded.',
+        pending_requests_title: 'Pending Join Requests',
+        pending_empty: 'No pending join requests right now.',
+        approved_users_title: 'Approved Users',
+        add_user_manual_btn: '+ Add User Manually',
+        modal_add_product: 'Add New Product',
+        modal_edit_product: 'Edit Product',
+        label_product_code: 'Product Code *',
+        btn_generate_code: 'Generate Code',
+        code_hint: 'Enter a code ending with a number; it will auto-increment (+1) per product type.',
+        label_model_type: 'Model / Type *',
+        label_shipment: 'Shipment #',
+        label_buy_price: 'Buy Price *',
+        label_sell_price: 'Sell Price *',
+        label_add_box: 'Include Box & Bag',
+        label_status: 'Status *',
+        label_warehouse: 'Warehouse *',
+        label_partner: 'Belongs to (Owner / Partner) *',
+        label_notes: 'Notes',
+        notes_ph: 'Color, dial, or extra details...',
+        btn_cancel: 'Cancel',
+        btn_close: 'Close',
+        btn_save_product: 'Save Product',
+        modal_sell_title: 'Record Product Sale',
+        label_total_cost: 'Total Cost:',
+        label_sale_channel: 'Sale Channel',
+        channel_direct: 'Direct (0%)',
+        channel_noon_prefix: 'Noon (fee',
+        label_fees: 'Fees / Shipping',
+        btn_confirm_sale: 'Confirm Sale',
+        modal_expense_title: 'Record External Expense',
+        label_expense_desc: 'Expense Description *',
+        label_amount: 'Amount *',
+        btn_save_expense: 'Save Expense',
+        modal_backup_title: 'Backup & Data Export',
+        btn_export_json: 'Export Backup (JSON)',
+        btn_export_csv: 'Export Products Table (CSV)',
+        modal_settings_title: 'Default Pricing & Settings',
+        setting_box_cost: 'Default Box & Bag Cost',
+        setting_noon_pct: 'Default Noon Fee (%)',
+        setting_catalog_title: 'Models & Products Catalog',
+        setting_add_model_title: 'Add New Model / Product to Catalog',
+        ph_model_name: 'Model / Product Name',
+        ph_buy: 'Buy',
+        ph_sell: 'Sell',
+        btn_add_to_catalog: '+ Add to Catalog',
+        setting_users_title: 'Users & Partner Payments',
+        setting_users_sub: 'Manage partner paid totals or add new users directly.',
+        setting_add_user_title: 'Add New User',
+        ph_user_name: 'Name',
+        ph_user_pass: 'Password (6+ chars)',
+        btn_add_user: '+ Add User',
+        btn_save_settings: 'Save Settings'
+      }
+    };
+
+    let currentTheme = localStorage.getItem(THEME_KEY) || 'light';
+    let currentLang = localStorage.getItem(LANG_KEY) || 'ar';
+
+    function t(key) {
+      return (I18N[currentLang] && I18N[currentLang][key]) || (I18N.ar[key] || key);
+    }
+
+    function applyTheme(theme) {
+      currentTheme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', currentTheme);
+      localStorage.setItem(THEME_KEY, currentTheme);
+      document.querySelectorAll('.theme-toggle-icon').forEach(icon => {
+        icon.className = `theme-toggle-icon fa-solid ${currentTheme === 'dark' ? 'fa-sun' : 'fa-moon'} text-[11px]`;
+      });
+      if (statusChart) updateChart();
+    }
+
+    function toggleTheme() {
+      applyTheme(currentTheme === 'dark' ? 'light' : 'dark');
+    }
+
+    function applyLang(lang) {
+      currentLang = lang === 'en' ? 'en' : 'ar';
+      document.documentElement.setAttribute('lang', currentLang);
+      document.documentElement.setAttribute('dir', currentLang === 'ar' ? 'rtl' : 'ltr');
+      localStorage.setItem(LANG_KEY, currentLang);
+
+      document.querySelectorAll('.lang-toggle-label').forEach(el => {
+        el.textContent = currentLang === 'ar' ? 'EN' : 'AR';
+      });
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        if (I18N[currentLang][key]) el.textContent = I18N[currentLang][key];
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        if (I18N[currentLang][key]) el.setAttribute('placeholder', I18N[currentLang][key]);
+      });
+
+      if (currentUser) {
+        applyRolePermissions();
+      }
+      if (statusChart) updateChart();
+    }
+
+    function toggleLang() {
+      applyLang(currentLang === 'ar' ? 'en' : 'ar');
+    }
+
+    // ====== DEFAULT DATA ======
+    const DEFAULT_SETTINGS = {
+      boxCost: 35,
+      noonPct: 30,
+      catalog: [
+        { name: 'بوستيف (Positif) جلد', prefix: 'PS', buyPrice: 80, sellPrice: 220 },
+        { name: 'الكاربون (AP أسود)', prefix: 'AP', buyPrice: 100, sellPrice: 250 },
+        { name: 'كاسيو أسود / مينا سوداء', prefix: 'CS', buyPrice: 110, sellPrice: 250 },
+        { name: 'تيسوت (Tissot) معدن', prefix: 'TS', buyPrice: 120, sellPrice: 280 },
+        { name: 'كاسيو القمرية (Moonphase)', prefix: 'CM', buyPrice: 130, sellPrice: 300 },
+        { name: 'باكدج CK (طقم حريمي)', prefix: 'CK', buyPrice: 200, sellPrice: 350 }
+      ]
+    };
+
+    const DEFAULT_USERS = [
+      { id: 'u_owner', firstName: 'محسن', lastName: 'صابر', name: 'محسن صابر', email: 'mohsensaberuuuu@gmail.com', passwordHash: 'f0365143b5e2e5c1a04a5a95d1e5b4158086575f44198605e82450539d4349c7', role: 'owner', status: 'approved', paidTotal: 0 }
+    ];
+
+    let state = {
+      settings: JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+      users: JSON.parse(JSON.stringify(DEFAULT_USERS)),
+      watches: [],
+      expenses: [],
+      invoices: [],
+      auditLog: [],
+      errorLog: []
+    };
+    let currentUser = null;
+    let statusChart = null;
+    let currentSaleChannel = 'direct';
+
+    let pendingConfirmCallback = null;
+
+    function openConfirmModal(msg, onConfirm) {
+      pendingConfirmCallback = onConfirm;
+      document.getElementById('confirm-modal-title').textContent = currentLang === 'ar' ? 'تأكيد الحذف' : 'Confirm Delete';
+      document.getElementById('confirm-modal-msg').textContent = msg || (currentLang === 'ar' ? 'هل أنت متأكد من الحذف؟ لا يمكن التراجع عن هذا الإجراء.' : 'Are you sure you want to delete this item?');
+      document.getElementById('confirm-modal-cancel').textContent = currentLang === 'ar' ? 'لا، إلغاء' : 'No, Cancel';
+      document.getElementById('confirm-modal-yes').textContent = currentLang === 'ar' ? 'نعم، حذف' : 'Yes, Delete';
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      pendingConfirmCallback = null;
+      const modal = document.getElementById('confirm-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function executeConfirmAction() {
+      const cb = pendingConfirmCallback;
+      closeConfirmModal();
+      if (typeof cb === 'function') cb();
+    }
+
+    async function hashPassword(str) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
+          return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+      } catch (e) {}
+      if (str === '123456') return '8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92';
+      if (str === 'modev#135790') return 'f0365143b5e2e5c1a04a5a95d1e5b4158086575f44198605e82450539d4349c7';
+      let h = 0;
+      for (let i = 0; i < str.length; i++) {
+        h = ((h << 5) - h) + str.charCodeAt(i);
+        h |= 0;
+      }
+      return 'fb_' + Math.abs(h).toString(16);
+    }
+
+    function ensureDefaultUsers() {
+      if (!Array.isArray(state.users)) state.users = [];
+      // Remove legacy default admin account automatically
+      const hadLegacyAdmin = state.users.some(u => (u.email || '').toLowerCase() === 'admin@haidara.com');
+      if (hadLegacyAdmin) {
+        state.users = state.users.filter(u => (u.email || '').toLowerCase() !== 'admin@haidara.com');
+      }
+      // Ensure primary owner (محسن صابر) exists and is approved owner
+      const ownerDef = DEFAULT_USERS[0];
+      const existingOwner = state.users.find(u => (u.email || '').toLowerCase() === ownerDef.email.toLowerCase());
+      if (!existingOwner) {
+        state.users.unshift(JSON.parse(JSON.stringify(ownerDef)));
+      } else {
+        existingOwner.role = 'owner';
+        existingOwner.status = 'approved';
+      }
+      // Migrate active session if currently logged in as legacy admin
+      if (currentUser && (currentUser.email || '').toLowerCase() === 'admin@haidara.com') {
+        const primary = state.users.find(u => (u.email || '').toLowerCase() === ownerDef.email.toLowerCase());
+        if (primary) {
+          currentUser = primary;
+          localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: primary.id, expiresAt: Date.now() + SESSION_TTL_MS }));
+        }
+      }
+      if (hadLegacyAdmin) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        syncToCloud();
+      }
+    }
+
+    function setSyncDot(ok) {
+      const dot = document.getElementById('sync-status-dot');
+      if (dot) dot.style.backgroundColor = ok ? 'var(--positive)' : 'var(--danger)';
+    }
+
+    async function syncToCloud() {
+      try {
+        const res = await fetch(CLOUD_DB_URL, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(state)
+        });
+        setSyncDot(res.ok);
+        return res.ok;
+      } catch (e) {
+        setSyncDot(false);
+        return false;
+      }
+    }
+
+    function checkRateLimit() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
+        if (rec.lockUntil && Date.now() < rec.lockUntil) {
+          return { blocked: true, secs: Math.ceil((rec.lockUntil - Date.now()) / 1000) };
+        }
+        return { blocked: false, count: rec.count || 0 };
+      } catch (e) {
+        return { blocked: false, count: 0 };
+      }
+    }
+
+    function recordFailedAttempt() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(RATE_LIMIT_KEY) || '{"count":0,"lockUntil":0}');
+        rec.count = (rec.count || 0) + 1;
+        if (rec.count >= MAX_ATTEMPTS) {
+          rec.lockUntil = Date.now() + LOCKOUT_MS;
+          rec.count = 0;
+        }
+        localStorage.setItem(RATE_LIMIT_KEY, JSON.stringify(rec));
+      } catch (e) {}
+    }
+
+    function clearRateLimit() {
+      localStorage.removeItem(RATE_LIMIT_KEY);
+    }
+
+    async function loadFromCloud(silent = false) {
+      try {
+        const res = await fetch(CLOUD_DB_URL + '?t=' + Date.now());
+        if (!res.ok) { setSyncDot(false); return; }
+        const parsed = await res.json();
+        setSyncDot(true);
+        if (parsed && typeof parsed === 'object') {
+          const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+          const cloudUsers = toArr(parsed.users);
+          state = {
+            settings: parsed.settings || state.settings,
+            users: cloudUsers.length > 0 ? cloudUsers : state.users,
+            watches: toArr(parsed.watches),
+            expenses: toArr(parsed.expenses),
+            invoices: toArr(parsed.invoices),
+            auditLog: toArr(parsed.auditLog)
+          };
+          ensureDefaultUsers();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          if (currentUser) {
+            const updated = state.users.find(u => u.id === currentUser.id);
+            if (updated) currentUser = updated;
+            renderAll();
+          }
+          if (!silent) showToast(currentLang === 'ar' ? 'تمت المزامنة مع قاعدة البيانات بنجاح' : 'Synced with cloud database');
+        }
+      } catch (e) {
+        setSyncDot(false);
+      }
+    }
+
+    function saveData() {
+      ensureDefaultUsers();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      renderAll();
+      syncToCloud();
+    }
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              settings: parsed.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
+              users: Array.isArray(parsed.users) ? parsed.users : [],
+              watches: Array.isArray(parsed.watches) ? parsed.watches : [],
+              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+              auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
+            };
+          }
+        } catch (e) {}
+      }
+      ensureDefaultUsers();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    // ====== AUTH ======
+    function switchAuthTab(tab) {
+      const isLogin = tab === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('register-form').classList.toggle('hidden', isLogin);
+      document.getElementById('auth-tab-login').className = (isLogin ? 'nav-btn-active' : 'nav-btn-inactive') + ' py-2 rounded-lg text-xs transition-all font-semibold';
+      document.getElementById('auth-tab-register').className = (!isLogin ? 'nav-btn-active' : 'nav-btn-inactive') + ' py-2 rounded-lg text-xs transition-all font-semibold';
+    }
+
+    async function handleLogin(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('login-error');
+      const infoEl = document.getElementById('login-info');
+      errEl.classList.add('hidden');
+      infoEl.classList.add('hidden');
+
+      const rl = checkRateLimit();
+      if (rl.blocked) {
+        errEl.textContent = currentLang === 'ar'
+          ? `تم إيقاف تسجيل الدخول مؤقتاً للحماية. حاول بعد ${rl.secs} ثانية.`
+          : `Login temporarily locked. Try again in ${rl.secs}s.`;
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const email = document.getElementById('login-email').value.trim().toLowerCase();
+      const pass = document.getElementById('login-password').value;
+      const hash = await hashPassword(pass);
+
+      ensureDefaultUsers();
+      const user = state.users.find(u => (u.email || '').toLowerCase() === email && u.passwordHash === hash);
+      if (!user) {
+        recordFailedAttempt();
+        errEl.textContent = currentLang === 'ar'
+          ? 'البريد الإلكتروني أو كلمة المرور غير صحيحة!'
+          : 'Invalid email or password!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      clearRateLimit();
+      if (user.status === 'pending') {
+        infoEl.textContent = currentLang === 'ar'
+          ? 'حسابك مسجل وبانتظار موافقة المالك للدخول.'
+          : 'Your account is pending owner approval.';
+        infoEl.classList.remove('hidden');
+        return;
+      }
+      if (user.status === 'rejected') {
+        errEl.textContent = currentLang === 'ar'
+          ? 'تم رفض طلب انضمامك من قبل المالك.'
+          : 'Your registration request was rejected.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, JSON.stringify({ userId: user.id, expiresAt: Date.now() + SESSION_TTL_MS }));
+      document.getElementById('login-password').value = '';
+      document.getElementById('login-screen').classList.add('hidden');
+      applyRolePermissions();
+      showToast(currentLang === 'ar' ? `أهلاً بك يا ${user.name}` : `Welcome, ${user.name}`);
+    }
+
+    async function handleRegister(e) {
+      e.preventDefault();
+      const errEl = document.getElementById('reg-error');
+      const okEl = document.getElementById('reg-success');
+      errEl.classList.add('hidden');
+      okEl.classList.add('hidden');
+
+      const firstName = document.getElementById('reg-first-name').value.trim();
+      const lastName = document.getElementById('reg-last-name').value.trim();
+      const email = document.getElementById('reg-email').value.trim().toLowerCase();
+      const role = document.getElementById('reg-role').value || 'operator';
+      const pass = document.getElementById('reg-password').value;
+      const confirmPass = document.getElementById('reg-confirm-password').value;
+
+      if (pass !== confirmPass) {
+        errEl.textContent = currentLang === 'ar' ? 'كلمة المرور وتأكيدها غير متطابقتين!' : 'Passwords do not match!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      // Always pull latest cloud data before adding a new registration request
+      await loadFromCloud(true);
+      ensureDefaultUsers();
+      if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
+        errEl.textContent = currentLang === 'ar' ? 'هذا البريد الإلكتروني مسجل بالفعل!' : 'Email already registered!';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      const passwordHash = await hashPassword(pass);
+      state.users.push({
+        id: 'u_' + Date.now(),
+        firstName,
+        lastName,
+        name: `${firstName} ${lastName}`,
+        email,
+        passwordHash,
+        role,
+        status: 'pending',
+        paidTotal: 0,
+        createdAt: Date.now()
+      });
+
+      const ok = await syncToCloud();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      if (!ok) {
+        errEl.textContent = currentLang === 'ar' ? 'تعذر إرسال الطلب إلى قاعدة البيانات. تحقق من الاتصال أو قواعد Firebase.' : 'Failed to send request to database.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('register-form').reset();
+      okEl.textContent = currentLang === 'ar'
+        ? 'تم إرسال طلبك بنجاح! يظهر الآن عند المالك للموافقة عليه.'
+        : 'Request sent! Waiting for owner approval.';
+      okEl.classList.remove('hidden');
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      document.getElementById('login-screen').classList.remove('hidden');
+      switchAuthTab('login');
+    }
+
+    // ====== PERMISSIONS & HELPERS ======
+    function getRoleLabel(role) {
+      if (role === 'owner') return t('role_owner');
+      if (role === 'partner') return t('role_partner');
+      return t('role_operator');
+    }
+
+    function getStatusInfo(status) {
+      if (status === 'transit') return { label: t('status_transit'), cls: 'badge-transit' };
+      if (status === 'sold') return { label: t('status_sold'), cls: 'badge-sold' };
+      return { label: t('status_arrived'), cls: 'badge-arrived' };
+    }
+
+    function getVisibleWatches() {
+      if (!currentUser) return [];
+      if (currentUser.role === 'partner') {
+        return state.watches.filter(w => w.partnerId === currentUser.id || (currentUser.id === 'u_partner' && (w.model || '').includes('بوستيف')));
+      }
+      if (currentUser.role === 'operator') {
+        const assigned = currentUser.assignedWarehouse || 'مخزن محمود';
+        if (assigned === 'all') return state.watches;
+        return state.watches.filter(w => (w.warehouse || 'مخزن محسن') === assigned);
+      }
+      return state.watches;
+    }
+
+    function updateOperatorWarehouse(userId, warehouse) {
+      const u = state.users.find(x => x.id === userId);
+      if (!u) return;
+      u.assignedWarehouse = warehouse;
+      const whLabel = warehouse === 'all' ? 'كل المخازن' : warehouse;
+      logActivity(currentLang === 'ar' ? 'تحديد مخزن لمشغل' : 'Assign Operator Warehouse', `${u.name} -> ${whLabel}`);
+      saveData();
+      showToast(currentLang === 'ar' ? `تم تحديث مخزن ${u.name} إلى: ${whLabel}` : `Updated ${u.name} warehouse`);
+    }
+
+    function applyRolePermissions() {
+      if (!currentUser) return;
+      document.getElementById('active-user-badge').textContent = `${currentUser.name} • ${getRoleLabel(currentUser.role)}`;
+      const isOwner = currentUser.role === 'owner';
+      const isPartner = currentUser.role === 'partner';
+      const isOperator = currentUser.role === 'operator';
+
+      document.getElementById('btn-settings-header').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-backup-header').classList.toggle('hidden', !isOwner);
+      document.getElementById('btn-add-watch-header').classList.toggle('hidden', isPartner);
+      document.getElementById('btn-add-watch-inv').classList.toggle('hidden', isPartner);
+      document.getElementById('nav-users-desktop').classList.toggle('hidden', !isOwner);
+      document.getElementById('nav-users-mobile').classList.toggle('hidden', !isOwner);
+      const navAuditD = document.getElementById('nav-audit-desktop');
+      const navAuditM = document.getElementById('nav-audit-mobile');
+      if (navAuditD) navAuditD.classList.toggle('hidden', !isOwner);
+      if (navAuditM) navAuditM.classList.toggle('hidden', !isOwner);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const tab = btn.dataset.tab;
+        if (tab === 'dashboard' || tab === 'accounts') {
+          btn.classList.toggle('hidden', isOperator);
+        }
+      });
+
+      document.getElementById('operator-mini-dashboard').classList.toggle('hidden', !isOperator);
+      document.querySelectorAll('.price-col').forEach(col => col.classList.toggle('hidden', isOperator));
+
+      // Populate partner filter for owner
+      const pf = document.getElementById('filter-partner');
+      if (pf) {
+        pf.classList.toggle('hidden', !isOwner);
+        if (isOwner) {
+          const partners = state.users.filter(u => u.role !== 'operator' && u.status === 'approved');
+          pf.innerHTML = `<option value="all">${t('filter_all_partners')}</option>` + partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        }
+      }
+
+      // Lock warehouse filter for operator to their assigned warehouse only
+      const whSel = document.getElementById('filter-warehouse');
+      if (whSel) {
+        const assigned = (currentUser && currentUser.assignedWarehouse) || 'مخزن محمود';
+        if (isOperator && assigned !== 'all') {
+          whSel.value = assigned;
+          whSel.disabled = true;
+          whSel.classList.add('opacity-70');
+        } else {
+          whSel.disabled = false;
+          whSel.classList.remove('opacity-70');
+        }
+      }
+
+      if (isOperator) switchTab('inventory');
+      else switchTab('dashboard');
+      renderAll();
+    }
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const cls = type === 'success' ? 'badge-arrived' : type === 'error' ? 'badge-danger' : 'badge-transit';
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto rounded-lg px-4 py-3 text-xs font-semibold shadow-sm ${cls}`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 3000);
+    }
+
+    function switchTab(tab) {
+      ['dashboard', 'inventory', 'accounts', 'invoices', 'users', 'audit'].forEach(id => {
+        const sec = document.getElementById(`tab-${id}`);
+        if (sec) sec.classList.toggle('hidden', id !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.classList.toggle('nav-btn-active', active);
+        btn.classList.toggle('nav-btn-inactive', !active);
+      });
+      if (tab === 'dashboard') updateChart();
+    }
+
+    // ====== RENDERING ======
+    function renderAll() {
+      renderPendingUsers();
+      renderUsersTab();
+      renderDashboard();
+      renderInventory();
+      renderAccounts();
+      renderMonthlyReport();
+      renderInvoices();
+      renderAuditLog();
+      if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
+    }
+
+    // ====== AUDIT LOG (OWNER ONLY) ======
+    function logActivity(action, details) {
+      if (!Array.isArray(state.auditLog)) state.auditLog = [];
+      state.auditLog.unshift({
+        id: 'log_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        user: currentUser ? currentUser.name : 'System',
+        role: currentUser ? currentUser.role : 'system',
+        action,
+        details,
+        ts: Date.now()
+      });
+      if (state.auditLog.length > 500) state.auditLog = state.auditLog.slice(0, 500);
+    }
+
+    function clearAuditLog() {
+      if (!currentUser || currentUser.role !== 'owner') return;
+      openConfirmModal(
+        currentLang === 'ar' ? 'هل أنت متأكد من مسح سجل الحركات بالكامل؟' : 'Are you sure you want to clear the entire audit log?',
+        () => {
+          state.auditLog = [];
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم مسح سجل الحركات' : 'Audit log cleared', 'info');
+        }
+      );
+    }
+
+    function renderAuditLog() {
+      const tbody = document.getElementById('audit-table-body');
+      const emptyEl = document.getElementById('audit-empty');
+      if (!tbody || !emptyEl) return;
+      const list = Array.isArray(state.auditLog) ? state.auditLog : [];
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      tbody.innerHTML = list.map(entry => {
+        const dt = entry.ts ? new Date(entry.ts).toLocaleString(currentLang === 'ar' ? 'ar-EG' : 'en-US') : '-';
+        return `
+          <tr>
+            <td class="px-4 py-2.5 text-xs tabular-nums" style="color: var(--text-muted);">${dt}</td>
+            <td class="px-4 py-2.5 text-xs font-semibold">${entry.user || '-'}</td>
+            <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-info">${entry.action}</span></td>
+            <td class="px-4 py-2.5 text-xs" style="color: var(--text-secondary);">${entry.details || '-'}</td>
+          </tr>`;
+      }).join('');
+    }
+
+    // ====== MONTHLY NET REPORT (OWNER & PARTNER) ======
+    function getMonthKey(ts) {
+      const d = new Date(Number(ts || Date.now()));
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function calculateMonthlyMetrics(monthKey) {
+      const visible = getVisibleWatches();
+      const soldInMonth = visible.filter(w => w.status === 'sold' && getMonthKey(w.soldAt || w.createdAt) === monthKey);
+      let revenue = 0, cost = 0, fees = 0;
+      soldInMonth.forEach(w => {
+        revenue += Number(w.salePrice || 0);
+        cost += Number(w.cost || 0) + Number(w.packaging || 0);
+        fees += Number(w.saleFee || 0);
+      });
+      const isPartner = currentUser && currentUser.role === 'partner';
+      const expenses = isPartner ? 0 : state.expenses
+        .filter(ex => getMonthKey(ex.createdAt) === monthKey)
+        .reduce((s, ex) => s + Number(ex.amount || 0), 0);
+      return {
+        monthKey,
+        soldCount: soldInMonth.length,
+        revenue,
+        cost,
+        fees,
+        expenses,
+        feesAndExp: fees + expenses,
+        netProfit: revenue - cost - fees - expenses
+      };
+    }
+
+    function renderMonthlyReport() {
+      const input = document.getElementById('report-month-input');
+      if (!input) return;
+      if (!input.value) {
+        const now = new Date();
+        input.value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      }
+      const m = calculateMonthlyMetrics(input.value);
+      const cur = t('currency');
+      document.getElementById('mr-sold-count').textContent = m.soldCount;
+      document.getElementById('mr-revenue').textContent = `${formatMoney(m.revenue)} ${cur}`;
+      document.getElementById('mr-cost').textContent = `${formatMoney(m.cost)} ${cur}`;
+      document.getElementById('mr-fees-exp').textContent = `${formatMoney(m.feesAndExp)} ${cur}`;
+      document.getElementById('mr-net-profit').textContent = `${formatMoney(m.netProfit)} ${cur}`;
+    }
+
+    function exportMonthlyReportPDF() {
+      const input = document.getElementById('report-month-input');
+      const monthKey = (input && input.value) ? input.value : getMonthKey(Date.now());
+      const m = calculateMonthlyMetrics(monthKey);
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast(currentLang === 'ar' ? 'يرجى السماح بالنوافذ المنبثقة لتصدير الـ PDF' : 'Please allow popups to export PDF', 'error');
+        return;
+      }
+      const isAr = currentLang === 'ar';
+      const cur = isAr ? 'ج.م' : 'EGP';
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="${isAr ? 'ar' : 'en'}" dir="${isAr ? 'rtl' : 'ltr'}">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${isAr ? 'تقرير شهري' : 'Monthly Report'} - ${monthKey}</title>
+          <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+          <style>
+            body { font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; color: #111827; padding: 32px; max-width: 720px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0E6B7B; padding-bottom: 16px; margin-bottom: 24px; }
+            .brand { font-size: 24px; font-weight: 700; color: #0E6B7B; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+            .box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 14px; background: #F9FAFB; }
+            .label { font-size: 12px; color: #6B7280; margin-bottom: 4px; }
+            .value { font-size: 18px; font-weight: 700; }
+            .net-box { border: 2px solid #0E6B7B; background: #E6F2F4; border-radius: 10px; padding: 18px; text-align: center; margin-top: 20px; }
+            .net-val { font-size: 28px; font-weight: 700; color: #0E6B7B; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="brand">${isAr ? 'متجر حيدرة' : 'Haidara Store'}</div>
+              <div style="font-size:13px;color:#6B7280;">${isAr ? 'التقرير الشهري الصافي' : 'Monthly Net Report'}</div>
+            </div>
+            <div style="font-size:14px;font-weight:700;">${monthKey}</div>
+          </div>
+          <div class="grid">
+            <div class="box"><div class="label">${isAr ? 'عدد القطع المباعة' : 'Items Sold'}</div><div class="value">${m.soldCount}</div></div>
+            <div class="box"><div class="label">${isAr ? 'إجمالي المبيعات' : 'Total Sales'}</div><div class="value" style="color:#15803D;">${formatMoney(m.revenue)} ${cur}</div></div>
+            <div class="box"><div class="label">${isAr ? 'تكلفة البضاعة المباعة' : 'Cost of Sold'}</div><div class="value">${formatMoney(m.cost)} ${cur}</div></div>
+            <div class="box"><div class="label">${isAr ? 'العمولات والمصاريف' : 'Fees & Expenses'}</div><div class="value" style="color:#B91C1C;">${formatMoney(m.feesAndExp)} ${cur}</div></div>
+          </div>
+          <div class="net-box">
+            <div class="label">${isAr ? 'صافي ربح الشهر' : 'Monthly Net Profit'}</div>
+            <div class="net-val">${formatMoney(m.netProfit)} ${cur}</div>
+          </div>
+          <div class="no-print" style="text-align:center;margin-top:24px;">
+            <button onclick="window.print()" style="background:#0E6B7B;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:bold;cursor:pointer;font-family:inherit;">
+              ${isAr ? 'طباعة / حفظ كـ PDF' : 'Print / Save as PDF'}
+            </button>
+          </div>
+          <script>setTimeout(() => window.print(), 400);<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    function approveUser(id, role) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.status = 'approved';
+      if (role) u.role = role;
+      logActivity(currentLang === 'ar' ? 'قبول مستخدم' : 'Approve User', `${u.name} (${getRoleLabel(u.role)})`);
+      saveData();
+      showToast(currentLang === 'ar' ? `تمت الموافقة على ${u.name}` : `Approved ${u.name}`);
+    }
+
+    function rejectUser(id) {
+      const u = state.users.find(x => x.id === id);
+      if (!u) return;
+      u.status = 'rejected';
+      logActivity(currentLang === 'ar' ? 'رفض مستخدم' : 'Reject User', `${u.name}`);
+      saveData();
+      showToast(currentLang === 'ar' ? `تم رفض طلب ${u.name}` : `Rejected ${u.name}`, 'info');
+    }
+
+    function deleteUser(id) {
+      if (currentUser && currentUser.id === id) {
+        showToast(currentLang === 'ar' ? 'لا يمكنك حذف الحساب الذي تسجل الدخول به حالياً' : 'Cannot delete the currently logged-in account', 'error');
+        return;
+      }
+      const u = state.users.find(x => x.id === id);
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المستخدم "${u ? u.name : ''}" نهائياً؟` : `Are you sure you want to permanently delete "${u ? u.name : ''}"?`,
+        () => {
+          state.users = state.users.filter(x => x.id !== id);
+          if (u) logActivity(currentLang === 'ar' ? 'حذف مستخدم' : 'Delete User', `${u.name}`);
+          saveData();
+          renderUsersTab();
+          renderSettingsLists();
+          showToast(currentLang === 'ar' ? 'تم حذف المستخدم نهائياً' : 'User permanently deleted', 'info');
+        }
+      );
+    }
+
+    function renderPendingUsers() {
+      const isOwner = currentUser && currentUser.role === 'owner';
+      const pending = state.users.filter(u => u.status === 'pending');
+
+      const dBadge = document.getElementById('nav-pending-badge-desktop');
+      const mBadge = document.getElementById('nav-pending-badge-mobile');
+      [dBadge, mBadge].forEach(b => {
+        if (!b) return;
+        b.textContent = pending.length;
+        b.classList.toggle('hidden', !isOwner || pending.length === 0);
+      });
+
+      const panel = document.getElementById('pending-users-panel');
+      const list = document.getElementById('pending-users-list');
+      const badge = document.getElementById('pending-count-badge');
+      if (!panel || !list) return;
+
+      if (!isOwner || pending.length === 0) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      badge.textContent = pending.length;
+      list.innerHTML = pending.map(u => `
+        <div class="surface-card rounded-lg p-3.5 flex flex-col gap-2">
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              <div class="text-sm font-bold">${u.firstName || ''} ${u.lastName || u.name}</div>
+              <div class="text-xs tabular-nums" style="color: var(--text-muted);" dir="ltr">${u.email}</div>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded-full font-bold badge-info">${getRoleLabel(u.role)}</span>
+          </div>
+          <div class="flex items-center gap-2 pt-2" style="border-top: 1px solid var(--border);">
+            <button onclick="approveUser('${u.id}', '${u.role || 'operator'}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-arrived">${currentLang === 'ar' ? 'قبول' : 'Approve'}</button>
+            <button onclick="rejectUser('${u.id}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-danger">${currentLang === 'ar' ? 'رفض' : 'Reject'}</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderUsersTab() {
+      const pending = state.users.filter(u => u.status === 'pending');
+      const approved = state.users.filter(u => u.status === 'approved');
+      const pCount = document.getElementById('tab-pending-count');
+      const pList = document.getElementById('tab-pending-users-list');
+      const pEmpty = document.getElementById('tab-pending-empty');
+      if (pCount) pCount.textContent = pending.length;
+      if (pList && pEmpty) {
+        if (pending.length === 0) {
+          pList.innerHTML = '';
+          pEmpty.classList.remove('hidden');
+        } else {
+          pEmpty.classList.add('hidden');
+          pList.innerHTML = pending.map(u => `
+            <div class="surface-elevated rounded-xl p-4 flex flex-col gap-3">
+              <div class="flex justify-between items-start gap-2">
+                <div>
+                  <div class="text-sm font-bold">${u.firstName || ''} ${u.lastName || u.name}</div>
+                  <div class="text-xs" style="color: var(--text-muted);" dir="ltr">${u.email}</div>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full font-bold badge-info">${getRoleLabel(u.role)}</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="approveUser('${u.id}', '${u.role || 'operator'}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-arrived">${currentLang === 'ar' ? 'قبول الطلب' : 'Approve'}</button>
+                <button onclick="rejectUser('${u.id}')" class="flex-1 text-xs font-semibold py-1.5 rounded-lg badge-danger">${currentLang === 'ar' ? 'رفض' : 'Reject'}</button>
+              </div>
+            </div>
+          `).join('');
+        }
+      }
+
+      const tbody = document.getElementById('tab-approved-users-body');
+      if (tbody) {
+        tbody.innerHTML = approved.map(u => `
+          <tr>
+            <td class="px-4 py-3 font-semibold">${u.name || `${u.firstName || ''} ${u.lastName || ''}`}</td>
+            <td class="px-4 py-3 text-xs" dir="ltr" style="color: var(--text-secondary);">${u.email}</td>
+            <td class="px-4 py-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold px-2 py-0.5 rounded-full badge-info">${getRoleLabel(u.role)}</span>
+                ${u.role === 'operator' ? `
+                  <select onchange="updateOperatorWarehouse('${u.id}', this.value)" class="app-input rounded-lg px-2 py-1 text-[11px] font-semibold">
+                    <option value="مخزن محمود" ${(u.assignedWarehouse || 'مخزن محمود') === 'مخزن محمود' ? 'selected' : ''}>${t('warehouse_mahmoud')}</option>
+                    <option value="مخزن محسن" ${u.assignedWarehouse === 'مخزن محسن' ? 'selected' : ''}>${t('warehouse_mohsen')}</option>
+                    <option value="all" ${u.assignedWarehouse === 'all' ? 'selected' : ''}>${currentLang === 'ar' ? 'الاثنين معاً (الكل)' : 'Both Warehouses'}</option>
+                  </select>
+                ` : ''}
+              </div>
+            </td>
+            <td class="px-4 py-3 text-center">
+              ${currentUser && u.id === currentUser.id
+                ? `<span class="text-xs" style="color: var(--text-muted);">${currentLang === 'ar' ? 'حسابك الحالي' : 'Current'}</span>`
+                : `<button onclick="deleteUser('${u.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-danger">${currentLang === 'ar' ? 'حذف' : 'Delete'}</button>`}
+            </td>
+          </tr>
+        `).join('');
+      }
+    }
+
+    function calculateMetrics() {
+      const visible = getVisibleWatches();
+      let arrived = 0, transit = 0, sold = 0;
+      let mohsenCount = 0, mohsenCost = 0, mahmoudCount = 0, mahmoudCost = 0;
+      let totalCapital = 0, totalRevenue = 0, soldCostTotal = 0, totalSaleFees = 0;
+      visible.forEach(w => {
+        const unitCost = Number(w.cost || 0) + Number(w.packaging || 0);
+        totalCapital += unitCost;
+        if (w.status === 'arrived') arrived++;
+        else if (w.status === 'transit') transit++;
+        else if (w.status === 'sold') {
+          sold++;
+          totalRevenue += Number(w.salePrice || 0);
+          soldCostTotal += unitCost;
+          totalSaleFees += Number(w.saleFee || 0);
+        }
+        if (w.status !== 'sold') {
+          if (w.warehouse === 'مخزن محمود') { mahmoudCount++; mahmoudCost += unitCost; }
+          else { mohsenCount++; mohsenCost += unitCost; }
+        }
+      });
+      const isPartner = currentUser && currentUser.role === 'partner';
+      const externalExpenses = isPartner ? 0 : state.expenses.reduce((s, e) => s + Number(e.amount || 0), 0);
+      return {
+        total: visible.length, arrived, transit, sold,
+        mohsenCount, mohsenCost, mahmoudCount, mahmoudCost,
+        totalCapital, totalRevenue, totalSaleFees, externalExpenses,
+        netProfit: totalRevenue - soldCostTotal - totalSaleFees - externalExpenses
+      };
+    }
+
+    function renderDashboard() {
+      const m = calculateMetrics();
+      const cur = t('currency');
+      document.getElementById('kpi-total').textContent = m.total;
+      document.getElementById('kpi-total-sub').textContent = currentLang === 'ar'
+        ? `وصلت: ${m.arrived} | في الطريق: ${m.transit} | مباعة: ${m.sold}`
+        : `Arrived: ${m.arrived} | Transit: ${m.transit} | Sold: ${m.sold}`;
+      document.getElementById('kpi-mohsen').textContent = m.mohsenCount;
+      document.getElementById('kpi-mohsen-cost').textContent = `${currentLang === 'ar' ? 'تكلفة' : 'Cost'}: ${formatMoney(m.mohsenCost)} ${cur}`;
+      document.getElementById('kpi-mahmoud').textContent = m.mahmoudCount;
+      document.getElementById('kpi-mahmoud-cost').textContent = `${currentLang === 'ar' ? 'تكلفة' : 'Cost'}: ${formatMoney(m.mahmoudCost)} ${cur}`;
+      document.getElementById('kpi-sold').textContent = m.sold;
+      document.getElementById('kpi-transit-sub').textContent = `${currentLang === 'ar' ? 'في الطريق' : 'In Transit'}: ${m.transit}`;
+      document.getElementById('kpi-capital').textContent = formatMoney(m.totalCapital);
+      document.getElementById('kpi-revenue').textContent = formatMoney(m.totalRevenue);
+      document.getElementById('kpi-net-profit').textContent = formatMoney(m.netProfit);
+
+      const recentBody = document.getElementById('recent-watches-body');
+      const recent = getVisibleWatches().slice().reverse().slice(0, 6);
+      if (recentBody) {
+        recentBody.innerHTML = recent.length ? recent.map(w => {
+          const st = getStatusInfo(w.status);
+          const unitCost = Number(w.cost || 0) + Number(w.packaging || 0);
+          const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
+          return `
+            <tr>
+              <td class="px-4 py-2.5 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
+              <td class="px-4 py-2.5 font-medium">${w.model}</td>
+              <td class="px-4 py-2.5 tabular-nums">${formatMoney(unitCost)}</td>
+              <td class="px-4 py-2.5 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(sell)}</td>
+              <td class="px-4 py-2.5 text-xs" style="color: var(--text-secondary);">${w.warehouse || 'مخزن محسن'}</td>
+              <td class="px-4 py-2.5"><span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span></td>
+            </tr>`;
+        }).join('') : `<tr><td colspan="6" class="px-4 py-8 text-center text-xs" style="color: var(--text-muted);">${t('inventory_empty')}</td></tr>`;
+      }
+      updateChart(m);
+    }
+
+    function updateChart(m = calculateMetrics()) {
+      const ctx = document.getElementById('statusChart');
+      if (!ctx) return;
+      const styles = getComputedStyle(document.documentElement);
+      const legendColor = styles.getPropertyValue('--text-secondary').trim() || '#4B5563';
+      const emptyColor = styles.getPropertyValue('--border').trim() || '#DCE1E8';
+      const data = [m.mohsenCount, m.mahmoudCount, m.sold, m.transit];
+      const hasData = data.some(v => v > 0);
+      if (statusChart) statusChart.destroy();
+      statusChart = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: [t('warehouse_mohsen'), t('warehouse_mahmoud'), t('status_sold'), t('status_transit')],
+          datasets: [{
+            data: hasData ? data : [1],
+            backgroundColor: hasData
+              ? ['#15803D', '#DC2626', '#2563EB', '#7C3AED']
+              : [emptyColor],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '68%',
+          plugins: {
+            tooltip: {
+              enabled: hasData
+            },
+            legend: {
+              position: 'bottom',
+              labels: {
+                color: legendColor,
+                font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 },
+                generateLabels: function(chart) {
+                  const labels = chart.data.labels || [];
+                  const colors = ['#15803D', '#DC2626', '#2563EB', '#7C3AED'];
+                  return labels.map((text, i) => ({
+                    text,
+                    fillStyle: colors[i],
+                    strokeStyle: colors[i],
+                    fontColor: legendColor,
+                    hidden: false,
+                    index: i
+                  }));
+                }
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function renderInventory() {
+      const isOperator = currentUser && currentUser.role === 'operator';
+      const isPartner = currentUser && currentUser.role === 'partner';
+      const visibleAll = getVisibleWatches();
+
+      if (isOperator) {
+        document.getElementById('op-total').textContent = visibleAll.length;
+        document.getElementById('op-arrived').textContent = visibleAll.filter(w => w.status === 'arrived').length;
+        document.getElementById('op-transit').textContent = visibleAll.filter(w => w.status === 'transit').length;
+        document.getElementById('op-sold').textContent = visibleAll.filter(w => w.status === 'sold').length;
+      }
+
+      const query = (document.getElementById('search-input').value || '').trim().toLowerCase();
+      const stFilter = document.getElementById('filter-status').value;
+      const whFilter = document.getElementById('filter-warehouse').value;
+      const pf = document.getElementById('filter-partner');
+      const partnerFilter = pf ? pf.value : 'all';
+      const timeFilter = document.getElementById('filter-time').value;
+      const sortFilter = document.getElementById('filter-price').value;
+
+      const now = Date.now();
+      let filtered = visibleAll.filter(w => {
+        if (query && !`${w.code} ${w.model} ${w.shipment || ''}`.toLowerCase().includes(query)) return false;
+        if (stFilter !== 'all' && w.status !== stFilter) return false;
+        if (whFilter !== 'all' && (w.warehouse || 'مخزن محسن') !== whFilter) return false;
+        if (partnerFilter !== 'all' && w.partnerId !== partnerFilter) return false;
+        if (timeFilter !== 'all' && w.createdAt) {
+          const diff = now - Number(w.createdAt);
+          if (timeFilter === 'today' && diff > 86400000) return false;
+          if (timeFilter === 'week' && diff > 7 * 86400000) return false;
+          if (timeFilter === 'month' && diff > 30 * 86400000) return false;
+          if (timeFilter === 'year' && diff > 365 * 86400000) return false;
+        }
+        return true;
+      });
+
+      if (sortFilter === 'price-asc') filtered.sort((a, b) => Number(a.sellPrice || 0) - Number(b.sellPrice || 0));
+      else if (sortFilter === 'price-desc') filtered.sort((a, b) => Number(b.sellPrice || 0) - Number(a.sellPrice || 0));
+      else filtered.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+
+      const tbody = document.getElementById('inventory-table-body');
+      const emptyEl = document.getElementById('inventory-empty');
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      const cur = t('currency');
+
+      tbody.innerHTML = filtered.map(w => {
+        const st = getStatusInfo(w.status);
+        const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
+        const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
+        return `
+          <tr>
+            <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
+            <td class="px-4 py-3 font-medium">${w.model}</td>
+            <td class="px-4 py-3 text-xs" style="color: var(--text-muted);">${w.shipment || '-'}</td>
+            ${!isOperator ? `
+              <td class="px-4 py-3 tabular-nums font-semibold">${formatMoney(totalCost)} ${cur}</td>
+              <td class="px-4 py-3 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(sell)} ${cur}</td>
+              <td class="px-4 py-3 tabular-nums font-semibold" style="color: var(--accent);">${formatMoney(sell - totalCost)} ${cur}</td>
+            ` : ''}
+            <td class="px-4 py-3 text-xs" style="color: var(--text-secondary);">${w.warehouse || 'مخزن محسن'}</td>
+            <td class="px-4 py-3"><span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${st.cls}">${st.label}</span></td>
+            <td class="px-4 py-3 text-center">
+              <div class="flex items-center justify-center gap-1.5">
+                ${!isPartner && w.status !== 'sold' ? `<button onclick="openSellModal('${w.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-sold">${currentLang === 'ar' ? 'بيع' : 'Sell'}</button>` : ''}
+                ${!isPartner ? `<button onclick="openWatchModal('${w.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold btn-secondary">${currentLang === 'ar' ? 'تعديل' : 'Edit'}</button>` : ''}
+                ${currentUser && currentUser.role === 'owner' ? `<button onclick="deleteWatch('${w.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-danger">${currentLang === 'ar' ? 'حذف' : 'Del'}</button>` : ''}
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    function renderAccounts() {
+      const m = calculateMetrics();
+      const cur = t('currency');
+      document.getElementById('acc-capital').textContent = formatMoney(m.totalCapital);
+      document.getElementById('acc-revenue').textContent = formatMoney(m.totalRevenue);
+      document.getElementById('acc-expenses').textContent = formatMoney(m.externalExpenses + m.totalSaleFees);
+      document.getElementById('acc-net-profit').textContent = formatMoney(m.netProfit);
+
+      const soldItems = getVisibleWatches().filter(w => w.status === 'sold');
+      const sBody = document.getElementById('sales-ledger-body');
+      const sEmpty = document.getElementById('sales-empty');
+      if (soldItems.length === 0) {
+        sBody.innerHTML = '';
+        sEmpty.classList.remove('hidden');
+      } else {
+        sEmpty.classList.add('hidden');
+        sBody.innerHTML = soldItems.map(w => {
+          const cost = Number(w.cost || 0) + Number(w.packaging || 0);
+          const price = Number(w.salePrice || 0);
+          const fee = Number(w.saleFee || 0);
+          const profit = price - cost - fee;
+          return `
+            <tr>
+              <td class="px-4 py-2.5 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
+              <td class="px-4 py-2.5 font-medium">${w.model}</td>
+              <td class="px-4 py-2.5 tabular-nums">${formatMoney(cost)}</td>
+              <td class="px-4 py-2.5 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(price)}</td>
+              <td class="px-4 py-2.5 tabular-nums" style="color: var(--danger);">${formatMoney(fee)}</td>
+              <td class="px-4 py-2.5 tabular-nums font-bold" style="color: var(--accent);">${formatMoney(profit)} ${cur}</td>
+            </tr>`;
+        }).join('');
+      }
+
+      const expList = document.getElementById('expenses-list');
+      const expEmpty = document.getElementById('expenses-empty');
+      if (state.expenses.length === 0) {
+        expList.innerHTML = '';
+        expEmpty.classList.remove('hidden');
+      } else {
+        expEmpty.classList.add('hidden');
+        expList.innerHTML = state.expenses.slice().reverse().map(ex => `
+          <div class="surface-elevated rounded-lg p-3 flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-semibold">${ex.title}</div>
+              <div class="text-[11px] font-bold tabular-nums" style="color: var(--danger);">${formatMoney(ex.amount)} ${cur}</div>
+            </div>
+            ${currentUser && currentUser.role === 'owner'
+              ? `<button onclick="deleteExpense('${ex.id}')" class="text-xs px-2 py-1 rounded-lg badge-danger"><i class="fa-solid fa-trash"></i></button>`
+              : ''}
+          </div>
+        `).join('');
+      }
+    }
+
+    // ====== SMART AUTO-INCREMENT PRODUCT CODE ======
+    function generateWatchCode() {
+      const modelName = document.getElementById('watch-model').value;
+      const cat = state.settings.catalog.find(m => m.name === modelName);
+      const prefix = (cat && cat.prefix ? cat.prefix : 'PRD').toUpperCase();
+      const sameModel = state.watches.filter(w => w.model === modelName && w.code);
+
+      if (sameModel.length > 0) {
+        let bestPrefix = prefix + '-';
+        let maxNum = 1000;
+        sameModel.forEach(w => {
+          const match = String(w.code).trim().match(/^(.*?)(\d+)$/);
+          if (match) {
+            const num = parseInt(match[2], 10);
+            if (num >= maxNum) {
+              maxNum = num;
+              bestPrefix = match[1];
+            }
+          }
+        });
+        document.getElementById('watch-code').value = `${bestPrefix}${maxNum + 1}`;
+      } else {
+        document.getElementById('watch-code').value = `${prefix}-1001`;
+      }
+    }
+
+    function openWatchModal(id = '') {
+      const modelSel = document.getElementById('watch-model');
+      modelSel.innerHTML = state.settings.catalog.map(m => `<option value="${m.name}">${m.name}</option>`).join('');
+      const partnerSel = document.getElementById('watch-partner');
+      partnerSel.innerHTML = state.users.filter(u => u.role !== 'operator' && u.status === 'approved').map(u => `<option value="${u.id}">${u.name}</option>`).join('');
+      document.getElementById('watch-box-cost-badge').textContent = `+${state.settings.boxCost || 35} ${t('currency')}`;
+
+      document.getElementById('watch-id').value = id;
+      if (id) {
+        const w = state.watches.find(x => x.id === id);
+        if (!w) return;
+        document.getElementById('watch-modal-title').textContent = t('modal_edit_product');
+        document.getElementById('watch-code').value = w.code || '';
+        document.getElementById('watch-model').value = w.model || '';
+        document.getElementById('watch-shipment').value = w.shipment || '';
+        document.getElementById('watch-cost').value = w.cost || 0;
+        document.getElementById('watch-sell-price').value = w.sellPrice || 0;
+        document.getElementById('watch-has-box').checked = Number(w.packaging || 0) > 0;
+        document.getElementById('watch-status').value = w.status || 'arrived';
+        document.getElementById('watch-warehouse').value = w.warehouse || 'مخزن محسن';
+        if (w.partnerId) document.getElementById('watch-partner').value = w.partnerId;
+        document.getElementById('watch-notes').value = w.notes || '';
+      } else {
+        document.getElementById('watch-modal-title').textContent = t('modal_add_product');
+        document.getElementById('watch-shipment').value = '';
+        document.getElementById('watch-has-box').checked = false;
+        document.getElementById('watch-status').value = 'arrived';
+        const opAssigned = (currentUser && currentUser.role === 'operator') ? (currentUser.assignedWarehouse || 'مخزن محمود') : null;
+        document.getElementById('watch-warehouse').value = (opAssigned && opAssigned !== 'all') ? opAssigned : 'مخزن محسن';
+        document.getElementById('watch-notes').value = '';
+        onModelChange();
+      }
+      const watchWhSel = document.getElementById('watch-warehouse');
+      if (watchWhSel) {
+        const opAssigned = (currentUser && currentUser.role === 'operator') ? (currentUser.assignedWarehouse || 'مخزن محمود') : null;
+        watchWhSel.disabled = !!(opAssigned && opAssigned !== 'all');
+      }
+      document.getElementById('watch-modal').classList.remove('hidden');
+      document.getElementById('watch-modal').classList.add('flex');
+    }
+
+    function closeWatchModal() {
+      document.getElementById('watch-modal').classList.add('hidden');
+      document.getElementById('watch-modal').classList.remove('flex');
+    }
+
+    function onModelChange() {
+      const item = state.settings.catalog.find(m => m.name === document.getElementById('watch-model').value);
+      if (item) {
+        document.getElementById('watch-cost').value = item.buyPrice;
+        document.getElementById('watch-sell-price').value = item.sellPrice;
+      }
+      if (!document.getElementById('watch-id').value) {
+        generateWatchCode();
+      }
+    }
+
+    function saveWatch(e) {
+      e.preventDefault();
+      const id = document.getElementById('watch-id').value;
+      const data = {
+        id: id || 'w_' + Date.now(),
+        code: document.getElementById('watch-code').value.trim().toUpperCase(),
+        model: document.getElementById('watch-model').value,
+        shipment: document.getElementById('watch-shipment').value.trim(),
+        cost: Number(document.getElementById('watch-cost').value || 0),
+        sellPrice: Number(document.getElementById('watch-sell-price').value || 0),
+        packaging: document.getElementById('watch-has-box').checked ? Number(state.settings.boxCost || 35) : 0,
+        status: document.getElementById('watch-status').value,
+        warehouse: document.getElementById('watch-warehouse').value,
+        partnerId: document.getElementById('watch-partner').value,
+        notes: document.getElementById('watch-notes').value.trim(),
+        createdAt: Date.now()
+      };
+      if (id) {
+        const idx = state.watches.findIndex(x => x.id === id);
+        if (idx !== -1) {
+          data.createdAt = state.watches[idx].createdAt || data.createdAt;
+          state.watches[idx] = { ...state.watches[idx], ...data };
+        }
+        logActivity(currentLang === 'ar' ? 'تعديل منتج' : 'Edit Product', `${data.code} - ${data.model}`);
+      } else {
+        state.watches.push(data);
+        logActivity(currentLang === 'ar' ? 'إضافة منتج' : 'Add Product', `${data.code} - ${data.model} (${data.warehouse})`);
+      }
+      closeWatchModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حفظ المنتج بنجاح' : 'Product saved successfully');
+    }
+
+    function deleteWatch(id) {
+      const w = state.watches.find(x => x.id === id);
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المنتج "${w ? w.code : ''}"؟` : `Are you sure you want to delete product "${w ? w.code : ''}"?`,
+        () => {
+          state.watches = state.watches.filter(x => x.id !== id);
+          if (w) logActivity(currentLang === 'ar' ? 'حذف منتج' : 'Delete Product', `${w.code} - ${w.model}`);
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم حذف المنتج' : 'Product deleted', 'info');
+        }
+      );
+    }
+
+    // ====== SELL MODAL ======
+    function openSellModal(id) {
+      const w = state.watches.find(x => x.id === id);
+      if (!w) return;
+      document.getElementById('sell-watch-id').value = id;
+      document.getElementById('sell-watch-code').textContent = w.code;
+      document.getElementById('sell-watch-cost').textContent = `${formatMoney(Number(w.cost || 0) + Number(w.packaging || 0))} ${t('currency')}`;
+      document.getElementById('sell-price').value = w.sellPrice || '';
+      document.getElementById('noon-pct-label').textContent = state.settings.noonPct || 30;
+      setSaleChannel('direct');
+      document.getElementById('sell-modal').classList.remove('hidden');
+      document.getElementById('sell-modal').classList.add('flex');
+    }
+
+    function closeSellModal() {
+      document.getElementById('sell-modal').classList.add('hidden');
+      document.getElementById('sell-modal').classList.remove('flex');
+    }
+
+    function setSaleChannel(ch) {
+      currentSaleChannel = ch;
+      const directBtn = document.getElementById('channel-direct-btn');
+      const noonBtn = document.getElementById('channel-noon-btn');
+      if (ch === 'direct') {
+        directBtn.className = 'py-2 rounded-lg text-xs font-bold badge-arrived';
+        noonBtn.className = 'py-2 rounded-lg text-xs font-bold btn-secondary';
+        document.getElementById('sell-fee').value = 0;
+      } else {
+        noonBtn.className = 'py-2 rounded-lg text-xs font-bold badge-transit';
+        directBtn.className = 'py-2 rounded-lg text-xs font-bold btn-secondary';
+        const p = Number(document.getElementById('sell-price').value || 0);
+        document.getElementById('sell-fee').value = Math.round(p * (Number(state.settings.noonPct || 30) / 100));
+      }
+      updateSalePreview(false);
+    }
+
+    function updateSalePreview(recalcFee) {
+      const w = state.watches.find(x => x.id === document.getElementById('sell-watch-id').value);
+      if (!w) return;
+      const p = Number(document.getElementById('sell-price').value || 0);
+      if (recalcFee && currentSaleChannel === 'noon') {
+        document.getElementById('sell-fee').value = Math.round(p * (Number(state.settings.noonPct || 30) / 100));
+      }
+      const fee = Number(document.getElementById('sell-fee').value || 0);
+      const profit = p - (Number(w.cost || 0) + Number(w.packaging || 0)) - fee;
+      document.getElementById('sell-profit-preview').textContent = `${formatMoney(profit)} ${t('currency')}`;
+    }
+
+    function confirmSale(e) {
+      e.preventDefault();
+      const w = state.watches.find(x => x.id === document.getElementById('sell-watch-id').value);
+      if (!w) return;
+      w.status = 'sold';
+      w.salePrice = Number(document.getElementById('sell-price').value || 0);
+      w.saleFee = Number(document.getElementById('sell-fee').value || 0);
+      w.saleChannel = currentSaleChannel;
+      w.soldAt = Date.now();
+      logActivity(currentLang === 'ar' ? 'بيع منتج' : 'Product Sold', `${w.code} - ${formatMoney(w.salePrice)} ${t('currency')}`);
+      closeSellModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم تسجيل البيع بنجاح' : 'Sale recorded successfully');
+    }
+
+    // ====== EXPENSES ======
+    function openExpenseModal() {
+      document.getElementById('expense-title').value = '';
+      document.getElementById('expense-amount').value = '';
+      document.getElementById('expense-modal').classList.remove('hidden');
+      document.getElementById('expense-modal').classList.add('flex');
+    }
+    function closeExpenseModal() {
+      document.getElementById('expense-modal').classList.add('hidden');
+      document.getElementById('expense-modal').classList.remove('flex');
+    }
+    function saveExpense(e) {
+      e.preventDefault();
+      state.expenses.push({
+        id: 'exp_' + Date.now(),
+        title: document.getElementById('expense-title').value.trim(),
+        amount: Number(document.getElementById('expense-amount').value || 0),
+        createdAt: Date.now()
+      });
+      logActivity(currentLang === 'ar' ? 'إضافة مصروف' : 'Add Expense', `${document.getElementById('expense-title').value.trim()} - ${document.getElementById('expense-amount').value}`);
+      closeExpenseModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حفظ المصروف' : 'Expense saved');
+    }
+    function deleteExpense(id) {
+      const ex = state.expenses.find(x => x.id === id);
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المصروف "${ex ? ex.title : ''}"؟` : `Are you sure you want to delete expense "${ex ? ex.title : ''}"?`,
+        () => {
+          state.expenses = state.expenses.filter(x => x.id !== id);
+          if (ex) logActivity(currentLang === 'ar' ? 'حذف مصروف' : 'Delete Expense', `${ex.title}`);
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم حذف المصروف' : 'Expense deleted', 'info');
+        }
+      );
+    }
+
+    // ====== INVOICES (VISIBLE TO ALL ROLES + PDF EXPORT) ======
+    function openInvoiceModal() {
+      document.getElementById('invoice-form').reset();
+      document.getElementById('inv-date').value = new Date().toISOString().split('T')[0];
+      document.getElementById('inv-from').value = currentUser && currentUser.role === 'operator' ? currentUser.name : 'محمود / المخزن';
+      const toSel = document.getElementById('inv-to');
+      if (toSel) {
+        const partners = state.users.filter(u => u.role !== 'operator' && u.status === 'approved');
+        toSel.innerHTML = partners.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
+      }
+      document.getElementById('invoice-modal').classList.remove('hidden');
+      document.getElementById('invoice-modal').classList.add('flex');
+    }
+
+    function closeInvoiceModal() {
+      document.getElementById('invoice-modal').classList.add('hidden');
+      document.getElementById('invoice-modal').classList.remove('flex');
+    }
+
+    function saveInvoice(e) {
+      e.preventDefault();
+      if (!Array.isArray(state.invoices)) state.invoices = [];
+      const nextNum = 1001 + state.invoices.length;
+      const invoice = {
+        id: 'inv_' + Date.now(),
+        number: `INV-${nextNum}`,
+        amount: Number(document.getElementById('inv-amount').value || 0),
+        qty: Number(document.getElementById('inv-qty').value || 1),
+        brand: document.getElementById('inv-brand').value.trim(),
+        shipment: document.getElementById('inv-shipment').value.trim(),
+        codes: document.getElementById('inv-codes').value.trim(),
+        from: document.getElementById('inv-from').value.trim(),
+        to: document.getElementById('inv-to').value,
+        date: document.getElementById('inv-date').value,
+        notes: document.getElementById('inv-notes').value.trim(),
+        createdBy: currentUser ? currentUser.name : '',
+        createdAt: Date.now()
+      };
+      state.invoices.push(invoice);
+      logActivity(currentLang === 'ar' ? 'إضافة فاتورة' : 'Add Invoice', `${invoice.number} - ${formatMoney(invoice.amount)} ${t('currency')} (${invoice.brand})`);
+      closeInvoiceModal();
+      saveData();
+      showToast(currentLang === 'ar' ? `تم حفظ الفاتورة ${invoice.number} بنجاح` : `Invoice ${invoice.number} saved`);
+    }
+
+    function deleteInvoice(id) {
+      const inv = (state.invoices || []).find(x => x.id === id);
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف الفاتورة "${inv ? inv.number : ''}"؟` : `Are you sure you want to delete invoice "${inv ? inv.number : ''}"?`,
+        () => {
+          state.invoices = (state.invoices || []).filter(x => x.id !== id);
+          if (inv) logActivity(currentLang === 'ar' ? 'حذف فاتورة' : 'Delete Invoice', `${inv.number}`);
+          saveData();
+          showToast(currentLang === 'ar' ? 'تم حذف الفاتورة' : 'Invoice deleted', 'info');
+        }
+      );
+    }
+
+    function renderInvoices() {
+      const tbody = document.getElementById('invoices-table-body');
+      const emptyEl = document.getElementById('invoices-empty');
+      if (!tbody || !emptyEl) return;
+      const list = (state.invoices || []).slice().sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      const cur = t('currency');
+      tbody.innerHTML = list.map(inv => `
+        <tr>
+          <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${inv.number}</td>
+          <td class="px-4 py-3 font-medium">${inv.brand}</td>
+          <td class="px-4 py-3 text-xs" style="color: var(--text-muted);">${inv.shipment || '-'}</td>
+          <td class="px-4 py-3 font-bold tabular-nums">${inv.qty}</td>
+          <td class="px-4 py-3 font-bold tabular-nums" style="color: var(--positive);">${formatMoney(inv.amount)} ${cur}</td>
+          <td class="px-4 py-3 text-xs tabular-nums" dir="ltr" style="max-width: 180px; white-space: normal;">${inv.codes}</td>
+          <td class="px-4 py-3 text-xs tabular-nums" style="color: var(--text-secondary);">${inv.date || '-'}</td>
+          <td class="px-4 py-3 text-center">
+            <div class="flex items-center justify-center gap-1.5">
+              <button onclick="exportInvoicePDF('${inv.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold badge-info flex items-center gap-1">
+                <i class="fa-solid fa-file-pdf"></i> PDF
+              </button>
+              ${currentUser && currentUser.role === 'owner'
+                ? `<button onclick="deleteInvoice('${inv.id}')" class="px-2 py-1 rounded-lg text-xs font-semibold badge-danger"><i class="fa-solid fa-trash"></i></button>`
+                : ''}
+            </div>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    function exportInvoicePDF(id) {
+      const inv = (state.invoices || []).find(x => x.id === id);
+      if (!inv) return;
+      const win = window.open('', '_blank');
+      if (!win) {
+        showToast(currentLang === 'ar' ? 'يرجى السماح بالنوافذ المنبثقة لتصدير الـ PDF' : 'Please allow popups to export PDF', 'error');
+        return;
+      }
+      const isAr = currentLang === 'ar';
+      win.document.write(`
+        <!DOCTYPE html>
+        <html lang="${isAr ? 'ar' : 'en'}" dir="${isAr ? 'rtl' : 'ltr'}">
+        <head>
+          <meta charset="UTF-8" />
+          <title>${inv.number} - Haidara Store</title>
+          <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
+          <style>
+            body { font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; color: #111827; padding: 32px; max-width: 720px; margin: auto; }
+            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0E6B7B; padding-bottom: 16px; margin-bottom: 24px; }
+            .brand { font-size: 24px; font-weight: 700; color: #0E6B7B; }
+            .meta { text-align: ${isAr ? 'left' : 'right'}; font-size: 13px; color: #4B5563; }
+            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
+            .box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 12px; background: #F9FAFB; }
+            .label { font-size: 11px; color: #6B7280; margin-bottom: 4px; }
+            .value { font-size: 15px; font-weight: 700; }
+            .amount-box { border: 2px solid #15803D; background: #ECFDF5; border-radius: 10px; padding: 16px; text-align: center; margin: 20px 0; }
+            .amount-val { font-size: 28px; font-weight: 700; color: #15803D; }
+            .codes-box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 14px; margin-bottom: 20px; }
+            .footer { margin-top: 40px; display: flex; justify-content: space-between; font-size: 12px; color: #6B7280; border-top: 1px dashed #DCE1E8; padding-top: 16px; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style>
+        </head>
+        <body>
+          <div class="header">
+            <div>
+              <div class="brand">${isAr ? 'متجر حيدرة' : 'Haidara Store'}</div>
+              <div style="font-size:12px;color:#6B7280;">${isAr ? 'إيصال / فاتورة تسليم مبلغ ومنتجات' : 'Payment & Product Handover Invoice'}</div>
+            </div>
+            <div class="meta">
+              <div><strong>${inv.number}</strong></div>
+              <div>${isAr ? 'التاريخ:' : 'Date:'} ${inv.date || '-'}</div>
+            </div>
+          </div>
+
+          <div class="amount-box">
+            <div class="label">${isAr ? 'إجمالي المبلغ المستلم' : 'Total Amount Received'}</div>
+            <div class="amount-val">${formatMoney(inv.amount)} ${isAr ? 'ج.م' : 'EGP'}</div>
+          </div>
+
+          <div class="grid">
+            <div class="box">
+              <div class="label">${isAr ? 'اسم - الماركة (المنتج)' : 'Name - Brand (Product)'}</div>
+              <div class="value">${inv.brand}</div>
+            </div>
+            <div class="box">
+              <div class="label">${isAr ? 'عدد المنتجات' : 'Number of Products'}</div>
+              <div class="value">${inv.qty}</div>
+            </div>
+            <div class="box">
+              <div class="label">${isAr ? 'رمز الدفعة' : 'Batch Code'}</div>
+              <div class="value">${inv.shipment || '-'}</div>
+            </div>
+            <div class="box">
+              <div class="label">${isAr ? 'مُسلّم المبلغ (من)' : 'Paid By (From)'}</div>
+              <div class="value">${inv.from || '-'}</div>
+            </div>
+            <div class="box" style="grid-column: span 2;">
+              <div class="label">${isAr ? 'مُسلّم له (الشريك)' : 'Delivered To (Partner)'}</div>
+              <div class="value">${inv.to || '-'}</div>
+            </div>
+          </div>
+
+          <div class="codes-box">
+            <div class="label">${isAr ? 'أكواد المنتجات' : 'Product Codes'}</div>
+            <div style="font-size:14px;font-weight:600;margin-top:6px;direction:ltr;text-align:${isAr ? 'right' : 'left'};">${inv.codes}</div>
+          </div>
+
+          ${inv.notes ? `<div class="codes-box"><div class="label">${isAr ? 'ملاحظات' : 'Notes'}</div><div style="font-size:13px;margin-top:4px;">${inv.notes}</div></div>` : ''}
+
+          <div class="no-print" style="text-align:center;margin-top:24px;">
+            <button onclick="window.print()" style="background:#0E6B7B;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:bold;cursor:pointer;font-family:inherit;">
+              ${isAr ? 'طباعة / حفظ كـ PDF' : 'Print / Save as PDF'}
+            </button>
+          </div>
+          <script>setTimeout(() => window.print(), 400);<\/script>
+        </body>
+        </html>
+      `);
+      win.document.close();
+    }
+
+    // ====== BACKUP ======
+    function openBackupModal() {
+      document.getElementById('backup-modal').classList.remove('hidden');
+      document.getElementById('backup-modal').classList.add('flex');
+    }
+    function closeBackupModal() {
+      document.getElementById('backup-modal').classList.add('hidden');
+      document.getElementById('backup-modal').classList.remove('flex');
+    }
+    function exportJSON() {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+      a.download = 'haidara-backup.json';
+      a.click();
+    }
+    function exportCSV() {
+      const rows = [['Code', 'Model', 'Buy Price', 'Sell Price', 'Warehouse', 'Status'], ...state.watches.map(w => [w.code, w.model, w.cost, w.sellPrice, w.warehouse, w.status])];
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + rows.map(r => r.join(',')).join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'haidara-inventory.csv';
+      a.click();
+    }
+
+    // ====== FULL SETTINGS MODAL ======
+    function renderSettingsLists() {
+      const catList = document.getElementById('settings-catalog-list');
+      if (catList) {
+        catList.innerHTML = state.settings.catalog.map((m, idx) => `
+          <div class="surface-elevated rounded-lg p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+            <span class="sm:col-span-5 text-xs font-semibold truncate">${m.name}</span>
+            <input type="number" value="${m.buyPrice}" onchange="state.settings.catalog[${idx}].buyPrice = Number(this.value)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_buy')}" />
+            <input type="number" value="${m.sellPrice}" onchange="state.settings.catalog[${idx}].sellPrice = Number(this.value)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_sell')}" />
+            <button type="button" onclick="removeCatalogModel(${idx})" class="sm:col-span-1 py-1 rounded-lg text-xs badge-danger"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `).join('');
+      }
+
+      const uList = document.getElementById('settings-users-list');
+      if (uList) {
+        uList.innerHTML = state.users.filter(u => u.status === 'approved').map(u => `
+          <div class="surface-elevated rounded-lg p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div>
+              <span class="font-bold">${u.name}</span>
+              <span class="ms-1" style="color: var(--text-muted);" dir="ltr">(${u.email})</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="px-2 py-0.5 rounded-full font-semibold badge-info">${getRoleLabel(u.role)}</span>
+              ${u.role === 'operator' ? `
+                <select onchange="updateOperatorWarehouse('${u.id}', this.value)" class="app-input rounded-lg px-2 py-1 text-[11px] font-semibold">
+                  <option value="مخزن محمود" ${(u.assignedWarehouse || 'مخزن محمود') === 'مخزن محمود' ? 'selected' : ''}>${t('warehouse_mahmoud')}</option>
+                  <option value="مخزن محسن" ${u.assignedWarehouse === 'مخزن محسن' ? 'selected' : ''}>${t('warehouse_mohsen')}</option>
+                  <option value="all" ${u.assignedWarehouse === 'all' ? 'selected' : ''}>${currentLang === 'ar' ? 'الاثنين معاً (الكل)' : 'Both Warehouses'}</option>
+                </select>
+              ` : ''}
+              ${currentUser && u.id === currentUser.id
+                ? `<span style="color: var(--text-muted);">${currentLang === 'ar' ? 'حسابك الحالي' : 'Current'}</span>`
+                : `<button type="button" onclick="deleteUser('${u.id}');" class="px-2 py-1 rounded-lg badge-danger"><i class="fa-solid fa-trash"></i></button>`}
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function openSettingsModal() {
+      document.getElementById('setting-box-cost').value = state.settings.boxCost;
+      document.getElementById('setting-noon-pct').value = state.settings.noonPct;
+      renderSettingsLists();
+      document.getElementById('settings-modal').classList.remove('hidden');
+      document.getElementById('settings-modal').classList.add('flex');
+    }
+
+    function closeSettingsModal() {
+      document.getElementById('settings-modal').classList.add('hidden');
+      document.getElementById('settings-modal').classList.remove('flex');
+    }
+
+    function addCatalogModel() {
+      const name = document.getElementById('new-model-name').value.trim();
+      const buyPrice = Number(document.getElementById('new-model-buy').value || 0);
+      const sellPrice = Number(document.getElementById('new-model-sell').value || 0);
+      if (!name) return;
+      state.settings.catalog.push({ name, prefix: name.slice(0, 2).toUpperCase(), buyPrice, sellPrice });
+      document.getElementById('new-model-name').value = '';
+      document.getElementById('new-model-buy').value = '';
+      document.getElementById('new-model-sell').value = '';
+      renderSettingsLists();
+    }
+
+    function removeCatalogModel(idx) {
+      const m = state.settings.catalog[idx];
+      openConfirmModal(
+        currentLang === 'ar' ? `هل أنت متأكد من حذف الموديل "${m ? m.name : ''}" من الكتالوج؟` : `Are you sure you want to remove "${m ? m.name : ''}" from the catalog?`,
+        () => {
+          state.settings.catalog.splice(idx, 1);
+          renderSettingsLists();
+        }
+      );
+    }
+
+    async function addUserFromSettings() {
+      const name = document.getElementById('new-user-name').value.trim();
+      const email = document.getElementById('new-user-email').value.trim().toLowerCase();
+      const role = document.getElementById('new-user-role').value;
+      const pass = document.getElementById('new-user-pass').value;
+      if (!name || !email || pass.length < 6) {
+        showToast(currentLang === 'ar' ? 'أكمل البيانات (كلمة المرور 6 أحرف على الأقل)' : 'Fill all fields (min 6 char password)', 'error');
+        return;
+      }
+      if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
+        showToast(currentLang === 'ar' ? 'البريد مسجل بالفعل' : 'Email already exists', 'error');
+        return;
+      }
+      const passwordHash = await hashPassword(pass);
+      state.users.push({
+        id: 'u_' + Date.now(),
+        firstName: name,
+        lastName: '',
+        name,
+        email,
+        passwordHash,
+        role,
+        status: 'approved',
+        paidTotal: 0
+      });
+      document.getElementById('new-user-name').value = '';
+      document.getElementById('new-user-email').value = '';
+      document.getElementById('new-user-pass').value = '';
+      saveData();
+      renderSettingsLists();
+      showToast(currentLang === 'ar' ? 'تمت إضافة المستخدم بنجاح' : 'User added successfully');
+    }
+
+    function saveSettings() {
+      state.settings.boxCost = Number(document.getElementById('setting-box-cost').value || 35);
+      state.settings.noonPct = Number(document.getElementById('setting-noon-pct').value || 30);
+      logActivity(currentLang === 'ar' ? 'تحديث الإعدادات' : 'Update Settings', `Box: ${state.settings.boxCost}, Noon: ${state.settings.noonPct}%`);
+      closeSettingsModal();
+      saveData();
+      showToast(currentLang === 'ar' ? 'تم حفظ الإعدادات' : 'Settings saved');
+    }
+
+    // ====== INIT ======
+    window.addEventListener('DOMContentLoaded', () => {
+      loadData();
+      applyTheme(currentTheme);
+      applyLang(currentLang);
+
+      // Error Monitoring (Step 8) — captures runtime JS errors silently
+      window.addEventListener('error', (ev) => {
+        try {
+          if (!Array.isArray(state.errorLog)) state.errorLog = [];
+          state.errorLog.unshift({
+            id: 'err_' + Date.now(),
+            user: currentUser ? currentUser.name : 'Guest',
+            msg: ev.message || 'Unknown error',
+            src: `${ev.filename || ''}:${ev.lineno || 0}`,
+            ts: Date.now()
+          });
+          if (state.errorLog.length > 100) state.errorLog = state.errorLog.slice(0, 100);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      });
+      window.addEventListener('unhandledrejection', (ev) => {
+        try {
+          if (!Array.isArray(state.errorLog)) state.errorLog = [];
+          state.errorLog.unshift({
+            id: 'rej_' + Date.now(),
+            user: currentUser ? currentUser.name : 'Guest',
+            msg: String(ev.reason || 'Unhandled Promise Rejection'),
+            src: 'Promise',
+            ts: Date.now()
+          });
+          if (state.errorLog.length > 100) state.errorLog = state.errorLog.slice(0, 100);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      });
+
+      // Auto-restore saved session if valid (30 days)
+      try {
+        const saved = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+        if (saved && saved.userId && saved.expiresAt > Date.now()) {
+          const u = state.users.find(x => x.id === saved.userId && x.status === 'approved');
+          if (u) {
+            currentUser = u;
+            document.getElementById('login-screen').classList.add('hidden');
+            applyRolePermissions();
+          } else {
+            localStorage.removeItem(SESSION_KEY);
+          }
+        } else if (saved) {
+          localStorage.removeItem(SESSION_KEY);
+        }
+      } catch (e) {}
+      loadFromCloud(true);
+      setInterval(() => loadFromCloud(true), 10000);
+    });
+  </script>
+</body>
+</html>

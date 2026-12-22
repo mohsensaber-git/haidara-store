@@ -601,11 +601,43 @@
       </div>
 
       <!-- Inventory Table -->
+      <div id="bulk-action-bar" class="hidden surface-card rounded-xl p-3 flex flex-wrap items-center justify-between gap-2.5" style="border-color: var(--accent); background-color: var(--accent-soft);">
+        <div class="flex items-center gap-2 text-xs font-bold" style="color: var(--accent);">
+          <i class="fa-solid fa-check-double"></i>
+          <span>تم تحديد <span id="bulk-selected-count" class="tabular-nums">0</span> منتج</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="bulk-warehouse" class="app-input rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+            <option value="">-- تغيير المخزن --</option>
+            <option value="مخزن محسن">مخزن محسن</option>
+            <option value="مخزن محمود">مخزن محمود</option>
+          </select>
+          <select id="bulk-status" class="app-input rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+            <option value="">-- تغيير الحالة --</option>
+            <option value="arrived">وصلت (في المخزن)</option>
+            <option value="transit">في الطريق (لم تصل)</option>
+            <option value="sold">تم البيع</option>
+          </select>
+          <select id="bulk-partner" class="app-input rounded-lg px-2.5 py-1.5 text-xs font-semibold">
+            <option value="">-- تغيير المالك / الشريك --</option>
+          </select>
+          <button type="button" onclick="applyBulkEdit()" class="btn-primary text-xs font-semibold px-3.5 py-1.5 rounded-lg">
+            تطبيق على المحدد
+          </button>
+          <button type="button" onclick="clearBulkSelection()" class="btn-secondary text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+            إلغاء التحديد
+          </button>
+        </div>
+      </div>
+
       <div class="surface-card rounded-xl overflow-hidden">
         <div class="overflow-x-auto">
           <table class="flat-table w-full text-sm">
             <thead>
               <tr class="text-xs">
+                <th class="px-3 py-3 text-center w-10">
+                  <input type="checkbox" id="select-all-watches" onchange="toggleSelectAllWatches(this.checked)" class="w-4 h-4 rounded cursor-pointer" style="accent-color: var(--accent);" title="تحديد الكل" />
+                </th>
                 <th class="px-4 py-3 font-semibold text-start" data-i18n="col_product_code">كود المنتج</th>
                 <th class="px-4 py-3 font-semibold text-start" data-i18n="col_model_type">الموديل / النوع</th>
                 <th class="px-4 py-3 font-semibold text-start" data-i18n="col_shipment">رقم الشحنة</th>
@@ -1612,6 +1644,7 @@
     let currentUser = null;
     let statusChart = null;
     let currentSaleChannel = 'direct';
+    let selectedWatchIds = new Set();
 
     let pendingConfirmCallback = null;
 
@@ -2574,8 +2607,12 @@
         const st = getStatusInfo(w.status);
         const totalCost = Number(w.cost || 0) + Number(w.packaging || 0);
         const sell = Number(w.status === 'sold' ? w.salePrice : (w.sellPrice || 0));
+        const isChecked = selectedWatchIds.has(w.id);
         return `
           <tr>
+            <td class="px-3 py-3 text-center">
+              ${!isPartner ? `<input type="checkbox" class="watch-row-checkbox w-4 h-4 rounded cursor-pointer" style="accent-color: var(--accent);" ${isChecked ? 'checked' : ''} onchange="toggleWatchSelection('${w.id}', this.checked)" />` : ''}
+            </td>
             <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
             <td class="px-4 py-3 font-medium">${w.model}</td>
             <td class="px-4 py-3 text-xs" style="color: var(--text-muted);">${w.shipment || '-'}</td>
@@ -2595,6 +2632,97 @@
             </td>
           </tr>`;
       }).join('');
+      updateBulkBarUI();
+    }
+
+    // ====== BULK EDIT (CHECKBOXES) ======
+    function toggleWatchSelection(id, checked) {
+      if (checked) selectedWatchIds.add(id);
+      else selectedWatchIds.delete(id);
+      updateBulkBarUI();
+    }
+
+    function toggleSelectAllWatches(checked) {
+      const checkboxes = document.querySelectorAll('.watch-row-checkbox');
+      const visible = getVisibleWatches();
+      if (checked) {
+        visible.forEach(w => selectedWatchIds.add(w.id));
+      } else {
+        selectedWatchIds.clear();
+      }
+      checkboxes.forEach(cb => { cb.checked = checked; });
+      updateBulkBarUI();
+    }
+
+    function clearBulkSelection() {
+      selectedWatchIds.clear();
+      const selectAll = document.getElementById('select-all-watches');
+      if (selectAll) selectAll.checked = false;
+      document.querySelectorAll('.watch-row-checkbox').forEach(cb => { cb.checked = false; });
+      updateBulkBarUI();
+    }
+
+    function updateBulkBarUI() {
+      const bar = document.getElementById('bulk-action-bar');
+      const countEl = document.getElementById('bulk-selected-count');
+      const partnerSel = document.getElementById('bulk-partner');
+      if (!bar || !countEl) return;
+
+      const count = selectedWatchIds.size;
+      countEl.textContent = count;
+      bar.classList.toggle('hidden', count === 0);
+
+      if (partnerSel && count > 0) {
+        const currentVal = partnerSel.value;
+        const partners = state.users.filter(u => u.role !== 'operator' && u.status === 'approved');
+        partnerSel.innerHTML = `<option value="">-- تغيير المالك / الشريك --</option>` +
+          partners.map(p => `<option value="${p.id}">${p.name}</option>`).join('');
+        partnerSel.value = currentVal;
+      }
+    }
+
+    function applyBulkEdit() {
+      if (selectedWatchIds.size === 0) return;
+      const newWarehouse = document.getElementById('bulk-warehouse').value;
+      const newStatus = document.getElementById('bulk-status').value;
+      const newPartnerId = document.getElementById('bulk-partner').value;
+
+      if (!newWarehouse && !newStatus && !newPartnerId) {
+        showToast(currentLang === 'ar' ? 'اختر تعديلاً واحداً على الأقل (مخزن أو حالة أو مالك)' : 'Select at least one field to update', 'info');
+        return;
+      }
+
+      const ids = Array.from(selectedWatchIds);
+      let updatedCount = 0;
+      const changedLabels = [];
+      if (newWarehouse) changedLabels.push(`المخزن: ${newWarehouse}`);
+      if (newStatus) changedLabels.push(`الحالة: ${getStatusInfo(newStatus).label}`);
+      if (newPartnerId) {
+        const pObj = state.users.find(u => u.id === newPartnerId);
+        changedLabels.push(`المالك: ${pObj ? pObj.name : newPartnerId}`);
+      }
+
+      ids.forEach(id => {
+        const w = state.watches.find(x => x.id === id);
+        if (!w) return;
+        if (newWarehouse) w.warehouse = newWarehouse;
+        if (newStatus) w.status = newStatus;
+        if (newPartnerId) w.partnerId = newPartnerId;
+        updatedCount++;
+        syncItemToCloud('watches', w.id, w);
+      });
+
+      logActivity(
+        currentLang === 'ar' ? 'تعديل جماعي' : 'Bulk Edit',
+        `تعديل ${updatedCount} منتج (${changedLabels.join(' | ')})`
+      );
+
+      document.getElementById('bulk-warehouse').value = '';
+      document.getElementById('bulk-status').value = '';
+      document.getElementById('bulk-partner').value = '';
+      clearBulkSelection();
+      saveLocalAndRender();
+      showToast(currentLang === 'ar' ? `تم تحديث ${updatedCount} منتج بنجاح` : `Updated ${updatedCount} items successfully`);
     }
 
     function renderAccounts() {

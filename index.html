@@ -1808,6 +1808,52 @@
       localStorage.removeItem(RATE_LIMIT_KEY);
     }
 
+    function dedupeArray(arr, checkCode = false) {
+      if (!Array.isArray(arr)) return [];
+      const seenIds = new Set();
+      const seenCodes = new Set();
+      return arr.filter(item => {
+        if (!item || typeof item !== 'object') return false;
+        const id = item.id ? String(item.id) : null;
+        const code = (checkCode && item.code) ? String(item.code).trim().toUpperCase() : null;
+        if (id && seenIds.has(id)) return false;
+        if (code && seenCodes.has(code)) return false;
+        if (id) seenIds.add(id);
+        if (code) seenCodes.add(code);
+        return true;
+      });
+    }
+
+    function dedupeAllCollections() {
+      state.watches = dedupeArray(state.watches, true);
+      state.expenses = dedupeArray(state.expenses, false);
+      state.invoices = dedupeArray(state.invoices, false);
+    }
+
+    function loadData() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') {
+            state = {
+              settings: parsed.settings || state.settings,
+              users: Array.isArray(parsed.users) && parsed.users.length > 0 ? parsed.users : state.users,
+              watches: Array.isArray(parsed.watches) ? parsed.watches : [],
+              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
+              auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : [],
+              errorLog: Array.isArray(parsed.errorLog) ? parsed.errorLog : []
+            };
+          }
+        }
+      } catch (e) {
+        // Fallback to default in-memory state if localStorage is corrupted
+      }
+      dedupeAllCollections();
+      ensureDefaultUsers();
+    }
+
     async function loadFromCloud(silent = false) {
       if (isSyncingLock) return;
       try {
@@ -1817,17 +1863,38 @@
         setSyncDot(true);
         if (parsed && typeof parsed === 'object') {
           const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+          const rawWatches = toArr(parsed.watches);
+          const rawExpenses = toArr(parsed.expenses);
+          const rawInvoices = toArr(parsed.invoices);
+
+          const cleanWatches = dedupeArray(rawWatches, true);
+          const cleanExpenses = dedupeArray(rawExpenses, false);
+          const cleanInvoices = dedupeArray(rawInvoices, false);
+
+          const hadDuplicatesInCloud =
+            cleanWatches.length < rawWatches.length ||
+            cleanExpenses.length < rawExpenses.length ||
+            cleanInvoices.length < rawInvoices.length;
+
           const cloudUsers = toArr(parsed.users);
           state = {
             settings: parsed.settings || state.settings,
             users: cloudUsers.length > 0 ? cloudUsers : state.users,
-            watches: toArr(parsed.watches),
-            expenses: toArr(parsed.expenses),
-            invoices: toArr(parsed.invoices),
+            watches: cleanWatches,
+            expenses: cleanExpenses,
+            invoices: cleanInvoices,
             auditLog: toArr(parsed.auditLog)
           };
           ensureDefaultUsers();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+
+          if (hadDuplicatesInCloud) {
+            isSyncingLock = true;
+            syncToCloud().finally(() => {
+              setTimeout(() => { isSyncingLock = false; }, 2000);
+            });
+          }
+
           if (currentUser) {
             const updated = state.users.find(u => u.id === currentUser.id);
             if (updated) currentUser = updated;
@@ -1841,31 +1908,14 @@
     }
 
     function saveData() {
+      dedupeAllCollections();
       ensureDefaultUsers();
+      isSyncingLock = true;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       renderAll();
-      syncToCloud();
-    }
-
-    function loadData() {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (raw) {
-        try {
-          const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === 'object') {
-            state = {
-              settings: parsed.settings || JSON.parse(JSON.stringify(DEFAULT_SETTINGS)),
-              users: Array.isArray(parsed.users) ? parsed.users : [],
-              watches: Array.isArray(parsed.watches) ? parsed.watches : [],
-              expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-              invoices: Array.isArray(parsed.invoices) ? parsed.invoices : [],
-              auditLog: Array.isArray(parsed.auditLog) ? parsed.auditLog : []
-            };
-          }
-        } catch (e) {}
-      }
-      ensureDefaultUsers();
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncToCloud().finally(() => {
+        setTimeout(() => { isSyncingLock = false; }, 2500);
+      });
     }
 
     // ====== AUTH ======
@@ -1963,7 +2013,6 @@
         return;
       }
 
-      // Always pull latest cloud data before adding a new registration request
       await loadFromCloud(true);
       ensureDefaultUsers();
       if (state.users.some(u => (u.email || '').toLowerCase() === email)) {
@@ -1989,7 +2038,7 @@
       const ok = await syncToCloud();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
       if (!ok) {
-        errEl.textContent = currentLang === 'ar' ? 'تعذر إرسال الطلب إلى قاعدة البيانات. تحقق من الاتصال أو قواعد Firebase.' : 'Failed to send request to database.';
+        errEl.textContent = currentLang === 'ar' ? 'تعذر إرسال الطلب إلى قاعدة البيانات.' : 'Failed to send request to database.';
         errEl.classList.remove('hidden');
         return;
       }
@@ -2072,7 +2121,6 @@
       document.getElementById('operator-mini-dashboard').classList.toggle('hidden', !isOperator);
       document.querySelectorAll('.price-col').forEach(col => col.classList.toggle('hidden', isOperator));
 
-      // Populate partner filter for owner
       const pf = document.getElementById('filter-partner');
       if (pf) {
         pf.classList.toggle('hidden', !isOwner);
@@ -2082,7 +2130,6 @@
         }
       }
 
-      // Lock warehouse filter for operator to their assigned warehouse only
       const whSel = document.getElementById('filter-warehouse');
       if (whSel) {
         const assigned = (currentUser && currentUser.assignedWarehouse) || 'مخزن محمود';
@@ -2128,7 +2175,6 @@
       if (tab === 'dashboard') updateChart();
     }
 
-    // ====== RENDERING ======
     function renderAll() {
       renderPendingUsers();
       renderUsersTab();
@@ -2141,7 +2187,6 @@
       if (window.lucide && typeof lucide.createIcons === 'function') lucide.createIcons();
     }
 
-    // ====== AUDIT LOG (OWNER ONLY) ======
     function logActivity(action, details) {
       if (!Array.isArray(state.auditLog)) state.auditLog = [];
       state.auditLog.unshift({
@@ -2190,7 +2235,6 @@
       }).join('');
     }
 
-    // ====== MONTHLY NET REPORT (OWNER & PARTNER) ======
     function getMonthKey(ts) {
       const d = new Date(Number(ts || Date.now()));
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
@@ -2209,16 +2253,7 @@
       const expenses = isPartner ? 0 : state.expenses
         .filter(ex => getMonthKey(ex.createdAt) === monthKey)
         .reduce((s, ex) => s + Number(ex.amount || 0), 0);
-      return {
-        monthKey,
-        soldCount: soldInMonth.length,
-        revenue,
-        cost,
-        fees,
-        expenses,
-        feesAndExp: fees + expenses,
-        netProfit: revenue - cost - fees - expenses
-      };
+      return { monthKey, soldCount: soldInMonth.length, revenue, cost, fees, expenses, feesAndExp: fees + expenses, netProfit: revenue - cost - fees - expenses };
     }
 
     function renderMonthlyReport() {
@@ -2235,67 +2270,6 @@
       document.getElementById('mr-cost').textContent = `${formatMoney(m.cost)} ${cur}`;
       document.getElementById('mr-fees-exp').textContent = `${formatMoney(m.feesAndExp)} ${cur}`;
       document.getElementById('mr-net-profit').textContent = `${formatMoney(m.netProfit)} ${cur}`;
-    }
-
-    function exportMonthlyReportPDF() {
-      const input = document.getElementById('report-month-input');
-      const monthKey = (input && input.value) ? input.value : getMonthKey(Date.now());
-      const m = calculateMonthlyMetrics(monthKey);
-      const win = window.open('', '_blank');
-      if (!win) {
-        showToast(currentLang === 'ar' ? 'يرجى السماح بالنوافذ المنبثقة لتصدير الـ PDF' : 'Please allow popups to export PDF', 'error');
-        return;
-      }
-      const isAr = currentLang === 'ar';
-      const cur = isAr ? 'ج.م' : 'EGP';
-      win.document.write(`
-        <!DOCTYPE html>
-        <html lang="${isAr ? 'ar' : 'en'}" dir="${isAr ? 'rtl' : 'ltr'}">
-        <head>
-          <meta charset="UTF-8" />
-          <title>${isAr ? 'تقرير شهري' : 'Monthly Report'} - ${monthKey}</title>
-          <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
-          <style>
-            body { font-family: 'IBM Plex Sans Arabic', Arial, sans-serif; color: #111827; padding: 32px; max-width: 720px; margin: auto; }
-            .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #0E6B7B; padding-bottom: 16px; margin-bottom: 24px; }
-            .brand { font-size: 24px; font-weight: 700; color: #0E6B7B; }
-            .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
-            .box { border: 1px solid #DCE1E8; border-radius: 8px; padding: 14px; background: #F9FAFB; }
-            .label { font-size: 12px; color: #6B7280; margin-bottom: 4px; }
-            .value { font-size: 18px; font-weight: 700; }
-            .net-box { border: 2px solid #0E6B7B; background: #E6F2F4; border-radius: 10px; padding: 18px; text-align: center; margin-top: 20px; }
-            .net-val { font-size: 28px; font-weight: 700; color: #0E6B7B; }
-            @media print { .no-print { display: none; } body { padding: 0; } }
-          </style>
-        </head>
-        <body>
-          <div class="header">
-            <div>
-              <div class="brand">${isAr ? 'متجر حيدرة' : 'Haidara Store'}</div>
-              <div style="font-size:13px;color:#6B7280;">${isAr ? 'التقرير الشهري الصافي' : 'Monthly Net Report'}</div>
-            </div>
-            <div style="font-size:14px;font-weight:700;">${monthKey}</div>
-          </div>
-          <div class="grid">
-            <div class="box"><div class="label">${isAr ? 'عدد القطع المباعة' : 'Items Sold'}</div><div class="value">${m.soldCount}</div></div>
-            <div class="box"><div class="label">${isAr ? 'إجمالي المبيعات' : 'Total Sales'}</div><div class="value" style="color:#15803D;">${formatMoney(m.revenue)} ${cur}</div></div>
-            <div class="box"><div class="label">${isAr ? 'تكلفة البضاعة المباعة' : 'Cost of Sold'}</div><div class="value">${formatMoney(m.cost)} ${cur}</div></div>
-            <div class="box"><div class="label">${isAr ? 'العمولات والمصاريف' : 'Fees & Expenses'}</div><div class="value" style="color:#B91C1C;">${formatMoney(m.feesAndExp)} ${cur}</div></div>
-          </div>
-          <div class="net-box">
-            <div class="label">${isAr ? 'صافي ربح الشهر' : 'Monthly Net Profit'}</div>
-            <div class="net-val">${formatMoney(m.netProfit)} ${cur}</div>
-          </div>
-          <div class="no-print" style="text-align:center;margin-top:24px;">
-            <button onclick="window.print()" style="background:#0E6B7B;color:#fff;border:none;padding:10px 24px;border-radius:8px;font-weight:bold;cursor:pointer;font-family:inherit;">
-              ${isAr ? 'طباعة / حفظ كـ PDF' : 'Print / Save as PDF'}
-            </button>
-          </div>
-          <script>setTimeout(() => window.print(), 400);<\/script>
-        </body>
-        </html>
-      `);
-      win.document.close();
     }
 
     function approveUser(id, role) {
@@ -2319,19 +2293,19 @@
 
     function deleteUser(id) {
       if (currentUser && currentUser.id === id) {
-        showToast(currentLang === 'ar' ? 'لا يمكنك حذف الحساب الذي تسجل الدخول به حالياً' : 'Cannot delete the currently logged-in account', 'error');
+        showToast(currentLang === 'ar' ? 'لا يمكنك حذف الحساب الحالي' : 'Cannot delete current account', 'error');
         return;
       }
       const u = state.users.find(x => x.id === id);
       openConfirmModal(
-        currentLang === 'ar' ? `هل أنت متأكد من حذف المستخدم "${u ? u.name : ''}" نهائياً؟` : `Are you sure you want to permanently delete "${u ? u.name : ''}"?`,
+        currentLang === 'ar' ? `هل أنت متأكد من حذف المستخدم "${u ? u.name : ''}" نهائياً؟` : `Delete "${u ? u.name : ''}"?`,
         () => {
           state.users = state.users.filter(x => x.id !== id);
           if (u) logActivity(currentLang === 'ar' ? 'حذف مستخدم' : 'Delete User', `${u.name}`);
           saveData();
           renderUsersTab();
           renderSettingsLists();
-          showToast(currentLang === 'ar' ? 'تم حذف المستخدم نهائياً' : 'User permanently deleted', 'info');
+          showToast(currentLang === 'ar' ? 'تم حذف المستخدم نهائياً' : 'User deleted', 'info');
         }
       );
     }
@@ -2339,7 +2313,6 @@
     function renderPendingUsers() {
       const isOwner = currentUser && currentUser.role === 'owner';
       const pending = state.users.filter(u => u.status === 'pending');
-
       const dBadge = document.getElementById('nav-pending-badge-desktop');
       const mBadge = document.getElementById('nav-pending-badge-mobile');
       [dBadge, mBadge].forEach(b => {
@@ -2347,16 +2320,11 @@
         b.textContent = pending.length;
         b.classList.toggle('hidden', !isOwner || pending.length === 0);
       });
-
       const panel = document.getElementById('pending-users-panel');
       const list = document.getElementById('pending-users-list');
       const badge = document.getElementById('pending-count-badge');
       if (!panel || !list) return;
-
-      if (!isOwner || pending.length === 0) {
-        panel.classList.add('hidden');
-        return;
-      }
+      if (!isOwner || pending.length === 0) { panel.classList.add('hidden'); return; }
       panel.classList.remove('hidden');
       badge.textContent = pending.length;
       list.innerHTML = pending.map(u => `
@@ -2384,10 +2352,8 @@
       const pEmpty = document.getElementById('tab-pending-empty');
       if (pCount) pCount.textContent = pending.length;
       if (pList && pEmpty) {
-        if (pending.length === 0) {
-          pList.innerHTML = '';
-          pEmpty.classList.remove('hidden');
-        } else {
+        if (pending.length === 0) { pList.innerHTML = ''; pEmpty.classList.remove('hidden'); }
+        else {
           pEmpty.classList.add('hidden');
           pList.innerHTML = pending.map(u => `
             <div class="surface-elevated rounded-xl p-4 flex flex-col gap-3">
@@ -2406,13 +2372,12 @@
           `).join('');
         }
       }
-
       const tbody = document.getElementById('tab-approved-users-body');
       if (tbody) {
         tbody.innerHTML = approved.map(u => `
           <tr>
             <td class="px-4 py-3 font-semibold">${u.name || `${u.firstName || ''} ${u.lastName || ''}`}</td>
-            <td class="px-4 py-3 text-xs" dir="ltr" style="color: var(--text-secondary);">${u.email}</td>
+            <td class="px-4 py-3 text-xs" dir="ltr" style="color: var(--text-secondary);">${u.email || '-'}</td>
             <td class="px-4 py-3">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="text-xs font-semibold px-2 py-0.5 rounded-full badge-info">${getRoleLabel(u.role)}</span>
@@ -2519,9 +2484,7 @@
           labels: [t('warehouse_mohsen'), t('warehouse_mahmoud'), t('status_sold'), t('status_transit')],
           datasets: [{
             data: hasData ? data : [1],
-            backgroundColor: hasData
-              ? ['#15803D', '#DC2626', '#2563EB', '#7C3AED']
-              : [emptyColor],
+            backgroundColor: hasData ? ['#15803D', '#DC2626', '#2563EB', '#7C3AED'] : [emptyColor],
             borderWidth: 0
           }]
         },
@@ -2530,27 +2493,10 @@
           maintainAspectRatio: false,
           cutout: '68%',
           plugins: {
-            tooltip: {
-              enabled: hasData
-            },
+            tooltip: { enabled: hasData },
             legend: {
               position: 'bottom',
-              labels: {
-                color: legendColor,
-                font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 },
-                generateLabels: function(chart) {
-                  const labels = chart.data.labels || [];
-                  const colors = ['#15803D', '#DC2626', '#2563EB', '#7C3AED'];
-                  return labels.map((text, i) => ({
-                    text,
-                    fillStyle: colors[i],
-                    strokeStyle: colors[i],
-                    fontColor: legendColor,
-                    hidden: false,
-                    index: i
-                  }));
-                }
-              }
+              labels: { color: legendColor, font: { family: 'IBM Plex Sans Arabic, Inter, sans-serif', size: 12 } }
             }
           }
         }
@@ -2713,7 +2659,6 @@
         if (newStatus) w.status = newStatus;
         if (newPartnerId) w.partnerId = newPartnerId;
         updatedCount++;
-        syncItemToCloud('watches', w.id, w);
       });
 
       logActivity(
@@ -2725,7 +2670,7 @@
       document.getElementById('bulk-status').value = '';
       document.getElementById('bulk-partner').value = '';
       clearBulkSelection();
-      saveLocalAndRender();
+      saveData();
       showToast(currentLang === 'ar' ? `تم تحديث ${updatedCount} منتج بنجاح` : `Updated ${updatedCount} items successfully`);
     }
 
@@ -2895,8 +2840,7 @@
         logActivity(currentLang === 'ar' ? 'إضافة منتج' : 'Add Product', `${data.code} - ${data.model} (${data.warehouse})`);
       }
       closeWatchModal();
-      saveLocalAndRender();
-      syncItemToCloud('watches', data.id, state.watches.find(x => x.id === data.id) || data);
+      saveData();
       showToast(currentLang === 'ar' ? 'تم حفظ المنتج بنجاح' : 'Product saved successfully');
     }
 
@@ -2907,8 +2851,7 @@
         () => {
           state.watches = state.watches.filter(x => x.id !== id);
           if (w) logActivity(currentLang === 'ar' ? 'حذف منتج' : 'Delete Product', `${w.code} - ${w.model}`);
-          saveLocalAndRender();
-          deleteItemFromCloud('watches', id);
+          saveData();
           showToast(currentLang === 'ar' ? 'تم حذف المنتج' : 'Product deleted', 'info');
         }
       );
@@ -2978,8 +2921,7 @@
       w.soldAt = Date.now();
       logActivity(currentLang === 'ar' ? 'بيع منتج' : 'Product Sold', `${w.code} - ${formatMoney(w.salePrice)} ${t('currency')}`);
       closeSellModal();
-      saveLocalAndRender();
-      syncItemToCloud('watches', w.id, w);
+      saveData();
       showToast(currentLang === 'ar' ? 'تم تسجيل البيع بنجاح' : 'Sale recorded successfully');
     }
 
@@ -3005,8 +2947,7 @@
       state.expenses.push(exp);
       logActivity(currentLang === 'ar' ? 'إضافة مصروف' : 'Add Expense', `${exp.title} - ${exp.amount}`);
       closeExpenseModal();
-      saveLocalAndRender();
-      syncItemToCloud('expenses', exp.id, exp);
+      saveData();
       showToast(currentLang === 'ar' ? 'تم حفظ المصروف' : 'Expense saved');
     }
     function deleteExpense(id) {
@@ -3016,8 +2957,7 @@
         () => {
           state.expenses = state.expenses.filter(x => x.id !== id);
           if (ex) logActivity(currentLang === 'ar' ? 'حذف مصروف' : 'Delete Expense', `${ex.title}`);
-          saveLocalAndRender();
-          deleteItemFromCloud('expenses', id);
+          saveData();
           showToast(currentLang === 'ar' ? 'تم حذف المصروف' : 'Expense deleted', 'info');
         }
       );
@@ -3064,8 +3004,7 @@
       state.invoices.push(invoice);
       logActivity(currentLang === 'ar' ? 'إضافة فاتورة' : 'Add Invoice', `${invoice.number} - ${formatMoney(invoice.amount)} ${t('currency')} (${invoice.brand})`);
       closeInvoiceModal();
-      saveLocalAndRender();
-      syncItemToCloud('invoices', invoice.id, invoice);
+      saveData();
       showToast(currentLang === 'ar' ? `تم حفظ الفاتورة ${invoice.number} بنجاح` : `Invoice ${invoice.number} saved`);
     }
 
@@ -3076,8 +3015,7 @@
         () => {
           state.invoices = (state.invoices || []).filter(x => x.id !== id);
           if (inv) logActivity(currentLang === 'ar' ? 'حذف فاتورة' : 'Delete Invoice', `${inv.number}`);
-          saveLocalAndRender();
-          deleteItemFromCloud('invoices', id);
+          saveData();
           showToast(currentLang === 'ar' ? 'تم حذف الفاتورة' : 'Invoice deleted', 'info');
         }
       );

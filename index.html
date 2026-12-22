@@ -564,7 +564,7 @@
       <!-- Filter Bar -->
       <div class="surface-card rounded-xl p-3.5 flex flex-col lg:flex-row gap-2.5 items-stretch lg:items-center justify-between">
         <div class="relative flex-1 min-w-[200px]">
-          <input type="text" id="search-input" oninput="renderInventory()" data-i18n-placeholder="search_ph" placeholder="ابحث بالكود أو الموديل أو رقم الشحنة..." class="app-input w-full rounded-lg px-3.5 py-2 text-sm" />
+          <input type="text" id="search-input" oninput="renderInventory()" data-i18n-placeholder="search_ph" placeholder="ابحث بالكود أو الموديل أو رقم الطلب..." class="app-input w-full rounded-lg px-3.5 py-2 text-sm" />
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="filter-status" onchange="renderInventory()" class="app-input rounded-lg px-3 py-2 text-xs sm:text-sm">
@@ -640,7 +640,7 @@
                 </th>
                 <th class="px-4 py-3 font-semibold text-start" data-i18n="col_product_code">كود المنتج</th>
                 <th class="px-4 py-3 font-semibold text-start" data-i18n="col_model_type">الموديل / النوع</th>
-                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_shipment">رقم الشحنة</th>
+                <th class="px-4 py-3 font-semibold text-start" data-i18n="col_shipment">رقم الطلب</th>
                 <th class="px-4 py-3 font-semibold text-start price-col" data-i18n="col_buy_price">سعر الشراء</th>
                 <th class="px-4 py-3 font-semibold text-start price-col" data-i18n="col_sell_price">سعر البيع</th>
                 <th class="px-4 py-3 font-semibold text-start price-col" data-i18n="col_expected">المتوقع</th>
@@ -664,18 +664,8 @@
       <div id="monthly-report-card" class="surface-card rounded-xl p-5 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h3 class="text-sm font-bold flex items-center gap-2">
-              <i data-lucide="calendar-check" class="w-4 h-4" style="color: var(--accent);"></i>
-              <span data-i18n="monthly_report_title">التقرير الشهري الصافي</span>
-            </h3>
-            <p class="text-[11px] mt-0.5" style="color: var(--text-muted);" data-i18n="monthly_report_sub">ملخص المبيعات والتكاليف والمصاريف وصافي الربح لكل شهر</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <input type="month" id="report-month-input" onchange="renderMonthlyReport()" class="app-input rounded-lg px-3 py-1.5 text-xs font-semibold tabular-nums" />
-            <button onclick="exportMonthlyReportPDF()" class="btn-secondary px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5">
-              <i class="fa-solid fa-file-pdf" style="color: var(--accent);"></i>
-              <span>PDF</span>
-            </button>
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_shipment">رقم الطلب</label>
+            <input type="text" id="watch-shipment" placeholder="ORD-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
           </div>
         </div>
         <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
@@ -1291,7 +1281,7 @@
         col_product_code: 'كود المنتج',
         col_model: 'الموديل',
         col_model_type: 'الموديل / النوع',
-        col_shipment: 'رقم الشحنة',
+        col_shipment: 'رقم الطلب',
         col_buy: 'الشراء',
         col_buy_price: 'سعر الشراء',
         col_sell: 'البيع',
@@ -1307,7 +1297,7 @@
         col_email: 'البريد الإلكتروني',
         col_role: 'الصلاحية',
         op_total_label: 'إجمالي منتجات مخزنك',
-        search_ph: 'ابحث بالكود أو الموديل أو رقم الشحنة...',
+        search_ph: 'ابحث بالكود أو الموديل أو رقم الطلب...',
         filter_all_statuses: 'كل الحالات',
         filter_all_warehouses: 'كل المخازن',
         filter_all_partners: 'كل الشركاء',
@@ -1339,7 +1329,7 @@
         btn_generate_code: 'توليد كود',
         code_hint: 'يمكنك كتابة كود آخره رقم، وسيتزايد تلقائياً (+1) مع كل منتج جديد من نفس النوع.',
         label_model_type: 'الموديل / النوع *',
-        label_shipment: 'رقم الشحنة',
+        label_shipment: 'رقم الطلب',
         label_buy_price: 'سعر الشراء *',
         label_sell_price: 'سعر البيع *',
         label_add_box: 'إضافة علبة وشنطة',
@@ -1472,7 +1462,7 @@
         col_product_code: 'Product Code',
         col_model: 'Model',
         col_model_type: 'Model / Type',
-        col_shipment: 'Shipment #',
+        col_shipment: 'Order #',
         col_buy: 'Buy',
         col_buy_price: 'Buy Price',
         col_sell: 'Sell',
@@ -1488,7 +1478,7 @@
         col_email: 'Email',
         col_role: 'Role',
         op_total_label: 'Your Warehouse Products',
-        search_ph: 'Search by code, model, or shipment...',
+        search_ph: 'Search by code, model, or order #...',
         filter_all_statuses: 'All Statuses',
         filter_all_warehouses: 'All Warehouses',
         filter_all_partners: 'All Partners',
@@ -1520,7 +1510,7 @@
         btn_generate_code: 'Generate Code',
         code_hint: 'Enter a code ending with a number; it will auto-increment (+1) per product type.',
         label_model_type: 'Model / Type *',
-        label_shipment: 'Shipment #',
+        label_shipment: 'Order #',
         label_buy_price: 'Buy Price *',
         label_sell_price: 'Sell Price *',
         label_add_box: 'Include Box & Bag',

@@ -1619,12 +1619,14 @@
       boxCost: 35,
       noonPct: 30,
       catalog: [
-        { name: 'بوستيف (Positif) جلد', prefix: 'PS', buyPrice: 80, sellPrice: 220 },
-        { name: 'الكاربون (AP أسود)', prefix: 'AP', buyPrice: 100, sellPrice: 250 },
-        { name: 'كاسيو أسود / مينا سوداء', prefix: 'CS', buyPrice: 110, sellPrice: 250 },
-        { name: 'تيسوت (Tissot) معدن', prefix: 'TS', buyPrice: 120, sellPrice: 280 },
-        { name: 'كاسيو القمرية (Moonphase)', prefix: 'CM', buyPrice: 130, sellPrice: 300 },
-        { name: 'باكدج CK (طقم حريمي)', prefix: 'CK', buyPrice: 200, sellPrice: 350 }
+        { name: 'بوستيف (Positif) جلد', prefix: 'PS', buyPrice: 80, sellPrice: 250 },
+        { name: 'الكاربون (AP أسود)', prefix: 'AP', buyPrice: 70, sellPrice: 230 },
+        { name: 'كاسيو أسود / مينا سوداء', prefix: 'CS', buyPrice: 115, sellPrice: 300 },
+        { name: 'تيسوت (Tissot) معدن', prefix: 'TS', buyPrice: 125, sellPrice: 300 },
+        { name: 'كاسيو القمرية (Moonphase)', prefix: 'CM', buyPrice: 110, sellPrice: 300 },
+        { name: 'باكدج CK (طقم حريمي)', prefix: 'CK', buyPrice: 200, sellPrice: 550 },
+        { name: 'ساعة رولكس', prefix: 'RX', buyPrice: 135, sellPrice: 350 },
+        { name: 'باكج رولكس', prefix: 'RB', buyPrice: 350, sellPrice: 800 }
       ]
     };
 
@@ -1645,6 +1647,7 @@
     let statusChart = null;
     let currentSaleChannel = 'direct';
     let selectedWatchIds = new Set();
+    let isSyncingLock = false; // منع الريفريش التلقائي من مسح التعديلات أثناء الحفظ
 
     let pendingConfirmCallback = null;
 
@@ -1806,6 +1809,7 @@
     }
 
     async function loadFromCloud(silent = false) {
+      if (isSyncingLock) return;
       try {
         const res = await fetch(CLOUD_DB_URL + '?t=' + Date.now());
         if (!res.ok) { setSyncDot(false); return; }
@@ -3235,8 +3239,8 @@
         catList.innerHTML = state.settings.catalog.map((m, idx) => `
           <div class="surface-elevated rounded-lg p-2.5 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
             <span class="sm:col-span-5 text-xs font-semibold truncate">${m.name}</span>
-            <input type="number" value="${m.buyPrice}" onchange="state.settings.catalog[${idx}].buyPrice = Number(this.value)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_buy')}" />
-            <input type="number" value="${m.sellPrice}" onchange="state.settings.catalog[${idx}].sellPrice = Number(this.value)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_sell')}" />
+            <input type="number" data-cat-idx="${idx}" data-cat-field="buyPrice" value="${m.buyPrice}" oninput="state.settings.catalog[${idx}].buyPrice = Number(this.value || 0)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_buy')}" />
+            <input type="number" data-cat-idx="${idx}" data-cat-field="sellPrice" value="${m.sellPrice}" oninput="state.settings.catalog[${idx}].sellPrice = Number(this.value || 0)" class="app-input sm:col-span-3 rounded-lg px-2 py-1 text-xs font-bold tabular-nums" title="${t('ph_sell')}" />
             <button type="button" onclick="removeCatalogModel(${idx})" class="sm:col-span-1 py-1 rounded-lg text-xs badge-danger"><i class="fa-solid fa-trash"></i></button>
           </div>
         `).join('');
@@ -3340,10 +3344,43 @@
     function saveSettings() {
       state.settings.boxCost = Number(document.getElementById('setting-box-cost').value || 35);
       state.settings.noonPct = Number(document.getElementById('setting-noon-pct').value || 30);
-      logActivity(currentLang === 'ar' ? 'تحديث الإعدادات' : 'Update Settings', `Box: ${state.settings.boxCost}, Noon: ${state.settings.noonPct}%`);
+
+      // قراءة كل أسعار الكتالوج مباشرةً من الخانات لضمان حفظ أي تعديل متعدد فوراً
+      document.querySelectorAll('#settings-catalog-list input[data-cat-idx]').forEach(inp => {
+        const idx = Number(inp.getAttribute('data-cat-idx'));
+        const field = inp.getAttribute('data-cat-field');
+        if (state.settings.catalog[idx] && (field === 'buyPrice' || field === 'sellPrice')) {
+          state.settings.catalog[idx][field] = Number(inp.value || 0);
+        }
+      });
+
+      // تحديث أسعار المنتجات الموجودة في المخزن (الغير مباعة فقط) لتطابق الكتالوج الجديد
+      let updatedWatches = 0;
+      isSyncingLock = true;
+      state.watches.forEach(w => {
+        if (w.status === 'sold') return;
+        const cat = state.settings.catalog.find(m => m.name === w.model);
+        if (cat) {
+          w.cost = Number(cat.buyPrice || 0);
+          w.sellPrice = Number(cat.sellPrice || 0);
+          updatedWatches++;
+        }
+      });
+
+      logActivity(
+        currentLang === 'ar' ? 'تحديث الإعدادات والأسعار' : 'Update Settings & Prices',
+        `Box: ${state.settings.boxCost}, Noon: ${state.settings.noonPct}% | Updated: ${updatedWatches} items`
+      );
       closeSettingsModal();
-      saveData();
-      showToast(currentLang === 'ar' ? 'تم حفظ الإعدادات' : 'Settings saved');
+      saveLocalAndRender();
+      syncToCloud().finally(() => {
+        setTimeout(() => { isSyncingLock = false; }, 2500);
+      });
+      showToast(
+        currentLang === 'ar'
+          ? `تم حفظ الإعدادات وتحديث أسعار ${updatedWatches} منتج في المخزن`
+          : `Settings saved & ${updatedWatches} items updated`
+      );
     }
 
     // ====== INIT ======

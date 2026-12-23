@@ -888,9 +888,13 @@
             <select id="watch-model" required onchange="onModelChange()" class="app-input w-full rounded-lg px-3 py-2 text-sm"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_shipment">رقم الشحنة</label>
-            <input type="text" id="watch-shipment" placeholder="SHP-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
+            <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_shipment">رقم الطلب</label>
+            <input type="text" id="watch-shipment" placeholder="ORD-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
           </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold mb-1.5" style="color: var(--text-secondary);" data-i18n="label_shipment_no">رقم الشحنة</label>
+          <input type="text" id="watch-shipment-no" placeholder="SHP-01" class="app-input w-full rounded-lg px-3 py-2 text-sm" />
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
@@ -1330,6 +1334,7 @@
         code_hint: 'يمكنك كتابة كود آخره رقم، وسيتزايد تلقائياً (+1) مع كل منتج جديد من نفس النوع.',
         label_model_type: 'الموديل / النوع *',
         label_shipment: 'رقم الطلب',
+        label_shipment_no: 'رقم الشحنة',
         label_buy_price: 'سعر الشراء *',
         label_sell_price: 'سعر البيع *',
         label_add_box: 'إضافة علبة وشنطة',
@@ -1511,6 +1516,7 @@
         code_hint: 'Enter a code ending with a number; it will auto-increment (+1) per product type.',
         label_model_type: 'Model / Type *',
         label_shipment: 'Order #',
+        label_shipment_no: 'Shipment #',
         label_buy_price: 'Buy Price *',
         label_sell_price: 'Sell Price *',
         label_add_box: 'Include Box & Bag',
@@ -2515,7 +2521,7 @@
 
       const now = Date.now();
       let filtered = visibleAll.filter(w => {
-        if (query && !`${w.code} ${w.model} ${w.shipment || ''}`.toLowerCase().includes(query)) return false;
+        if (query && !`${w.code} ${w.model} ${w.shipment || ''} ${w.shipmentNo || ''}`.toLowerCase().includes(query)) return false;
         if (stFilter !== 'all' && w.status !== stFilter) return false;
         if (whFilter !== 'all' && (w.warehouse || 'مخزن محسن') !== whFilter) return false;
         if (partnerFilter !== 'all' && w.partnerId !== partnerFilter) return false;
@@ -2555,7 +2561,14 @@
             </td>
             <td class="px-4 py-3 text-xs font-bold tabular-nums" style="color: var(--accent);">${w.code}</td>
             <td class="px-4 py-3 font-medium">${w.model}</td>
-            <td class="px-4 py-3 text-xs" style="color: var(--text-muted);">${w.shipment || '-'}</td>
+            <td class="px-4 py-3 text-[11px] leading-tight" style="color: var(--text-muted);">
+              ${w.shipmentNo || w.shipment
+                ? `<div class="flex flex-col gap-0.5 tabular-nums">
+                     ${w.shipmentNo ? `<span class="font-semibold" style="color: var(--text-secondary);">${w.shipmentNo}</span>` : ''}
+                     ${w.shipment ? `<span>${w.shipment}</span>` : ''}
+                   </div>`
+                : '-'}
+            </td>
             ${!isOperator ? `
               <td class="px-4 py-3 tabular-nums font-semibold">${formatMoney(totalCost)} ${cur}</td>
               <td class="px-4 py-3 tabular-nums font-semibold" style="color: var(--positive);">${formatMoney(sell)} ${cur}</td>
@@ -2759,6 +2772,7 @@
         document.getElementById('watch-code').value = w.code || '';
         document.getElementById('watch-model').value = w.model || '';
         document.getElementById('watch-shipment').value = w.shipment || '';
+        document.getElementById('watch-shipment-no').value = w.shipmentNo || '';
         document.getElementById('watch-cost').value = w.cost || 0;
         document.getElementById('watch-sell-price').value = w.sellPrice || 0;
         document.getElementById('watch-has-box').checked = Number(w.packaging || 0) > 0;
@@ -2769,6 +2783,7 @@
       } else {
         document.getElementById('watch-modal-title').textContent = t('modal_add_product');
         document.getElementById('watch-shipment').value = '';
+        document.getElementById('watch-shipment-no').value = '';
         document.getElementById('watch-has-box').checked = false;
         document.getElementById('watch-status').value = 'arrived';
         const opAssigned = (currentUser && currentUser.role === 'operator') ? (currentUser.assignedWarehouse || 'مخزن محمود') : null;
@@ -2809,6 +2824,7 @@
         code: document.getElementById('watch-code').value.trim().toUpperCase(),
         model: document.getElementById('watch-model').value,
         shipment: document.getElementById('watch-shipment').value.trim(),
+        shipmentNo: document.getElementById('watch-shipment-no').value.trim(),
         cost: Number(document.getElementById('watch-cost').value || 0),
         sellPrice: Number(document.getElementById('watch-sell-price').value || 0),
         packaging: document.getElementById('watch-has-box').checked ? Number(state.settings.boxCost || 35) : 0,
